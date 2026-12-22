@@ -14,6 +14,7 @@ import (
 	producthttp "github.com/dujiao-next/internal/modules/catalog/product/transport/http"
 	contenttransport "github.com/dujiao-next/internal/modules/content/transport/http"
 	giftcardtransport "github.com/dujiao-next/internal/modules/giftcard/transport/http"
+	newapihttp "github.com/dujiao-next/internal/modules/identity/newapiauth/transport/http"
 	userauthtransport "github.com/dujiao-next/internal/modules/identity/userauth/transport/http"
 	memberleveltransport "github.com/dujiao-next/internal/modules/memberlevel/transport/http"
 	ordertransport "github.com/dujiao-next/internal/modules/order/transport/http"
@@ -50,6 +51,7 @@ func registerStorefrontRoutes(
 	userTelegramOIDCHandler *userauthtransport.UserTelegramOIDCHandler,
 	userTelegramHandler *userauthtransport.UserTelegramHandler,
 	userGoogleHandler *userauthtransport.UserGoogleHandler,
+	newAPIHandler *newapihttp.NewAPIHandler,
 	userLoginHandler *userauthtransport.UserLoginHandler,
 	user2FAHandler *userauthtransport.User2FAHandler,
 	userInviteHandler *userauthtransport.UserInviteHandler,
@@ -129,6 +131,9 @@ func registerStorefrontRoutes(
 	// 用户接口（需鉴权）
 	user := storefront.Group("")
 	user.Use(middleware.UserJWTAuthMiddleware(cfg.UserJWT.SecretKey, c.UserStore))
+	bindRule := loginRule
+	bindRule.Prefix += ":newapi:bind"
+	newapihttp.RegisterRoutes(auth, user, newAPIHandler, authRateLimit, middleware.RateLimitMiddleware(redisClient, bindRule, middleware.KeyByUserIDAndIP))
 	{
 		userauthtransport.RegisterUserProfileRoutes(user, userProfileHandler)
 		auditlogtransport.RegisterUserRoutes(user, userAuditLogHandler)

@@ -341,6 +341,8 @@ func resolvedChallengeLoginSource(claims *UserChallengeClaims) string {
 		return constants.LoginLogSourceWeb
 	}
 	switch claims.LoginSource {
+	case constants.LoginLogSourceNewAPI:
+		return constants.LoginLogSourceNewAPI
 	case constants.LoginLogSourceGoogle:
 		return constants.LoginLogSourceGoogle
 	case constants.LoginLogSourceTelegram:

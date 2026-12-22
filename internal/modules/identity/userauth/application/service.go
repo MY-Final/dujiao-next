@@ -26,6 +26,7 @@ import (
 	emailverificationcontract "github.com/dujiao-next/internal/modules/identity/emailverification/contract"
 	emailverificationdomain "github.com/dujiao-next/internal/modules/identity/emailverification/domain"
 	externalidentitycontract "github.com/dujiao-next/internal/modules/identity/externalidentity/contract"
+	externalidentitydomain "github.com/dujiao-next/internal/modules/identity/externalidentity/domain"
 	googleauthapp "github.com/dujiao-next/internal/modules/identity/googleauth/application"
 	"github.com/dujiao-next/internal/modules/identity/jwttoken"
 	"github.com/dujiao-next/internal/modules/identity/userauth/challenge"
@@ -35,6 +36,29 @@ import (
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 )
+
+type VerificationEmailSender interface {
+	SendVerifyCode(toEmail, code, purpose, locale string, brand mailbrand.Brand) error
+}
+
+// All account and identity operations must use the same transaction.
+type AuthTransaction interface {
+	GetUserByEmail(email string) (*userdomain.User, error)
+	GetUserByIDForUpdate(userID uint) (*userdomain.User, error)
+	CreateUser(user *userdomain.User) error
+	ConsumeInviteCode(code string, now time.Time) (uint, error)
+	UpdateUser(user *userdomain.User) error
+	GetIdentityByProviderUserID(provider, providerUserID string) (*externalidentitydomain.Identity, error)
+	GetIdentityByUserProvider(userID uint, provider string) (*externalidentitydomain.Identity, error)
+	ListIdentitiesByUserID(userID uint) ([]externalidentitydomain.Identity, error)
+	CreateIdentity(identity *externalidentitydomain.Identity) error
+	UpdateIdentity(identity *externalidentitydomain.Identity) error
+	DeleteIdentityByID(identityID uint) error
+}
+
+type AuthUnitOfWork interface {
+	WithinTransaction(ctx context.Context, fn func(AuthTransaction) error) error
+}
 
 // Service 用户认证服务
 type Service struct {
@@ -457,6 +481,8 @@ func (s *Service) IssueUserChallengeTokenForSource(userID uint, rememberMe bool,
 
 func normalizeLoginSource(source string) string {
 	switch strings.ToLower(strings.TrimSpace(source)) {
+	case constants.LoginLogSourceNewAPI:
+		return constants.LoginLogSourceNewAPI
 	case constants.LoginLogSourceGoogle:
 		return constants.LoginLogSourceGoogle
 	case constants.LoginLogSourceTelegram:

@@ -3,6 +3,7 @@ package userauthwiring
 import (
 	"github.com/dujiao-next/internal/app/container"
 	captchahttp "github.com/dujiao-next/internal/modules/captcha/transport/http"
+	newapihttp "github.com/dujiao-next/internal/modules/identity/newapiauth/transport/http"
 	userauthtransport "github.com/dujiao-next/internal/modules/identity/userauth/transport/http"
 )
 
@@ -17,6 +18,7 @@ type Handlers struct {
 	TelegramOIDC *userauthtransport.UserTelegramOIDCHandler
 	Telegram     *userauthtransport.UserTelegramHandler
 	Google       *userauthtransport.UserGoogleHandler
+	NewAPI       *newapihttp.NewAPIHandler
 	Invite       *userauthtransport.UserInviteHandler
 }
 
@@ -26,8 +28,13 @@ func New(c *container.Container) Handlers {
 	login := userLoginTransportAdapter{auth: c.UserAuthService, settings: c.SettingService}
 	recorder := userLoginRecorderAdapter{logs: c.UserLoginLogService}
 	captcha := captchahttp.NewVerifier(c.CaptchaService)
+	origin := ""
+	if c.Config != nil && c.Config.NewAPIAuth.Valid() {
+		origin = c.Config.NewAPIAuth.StorefrontOrigin
+	}
 
 	return Handlers{
+		NewAPI: newapihttp.NewHandler(newAPIAdapter{auth: c.UserAuthService}, recorder, origin),
 		Profile: userauthtransport.NewUserProfileHandler(
 			userProfileTransportAdapter{service: c.UserAuthService},
 		),

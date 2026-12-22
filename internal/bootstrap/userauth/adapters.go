@@ -276,6 +276,34 @@ func toUserAuthTransportLoginResult(ctx context.Context, auth *userauthapp.Servi
 	}, nil
 }
 
+type newAPIAdapter struct{ auth *userauthapp.Service }
+
+func (a newAPIAdapter) Start(ctx context.Context, userID uint, password string) (string, string, error) {
+	address, state, err := a.auth.StartNewAPI(ctx, userID, password)
+	return address, state, mapUserAuthTransportError(err)
+}
+
+func (a newAPIAdapter) Complete(ctx context.Context, state, code string) (string, bool, error) {
+	return a.auth.CompleteNewAPI(ctx, state, code)
+}
+
+func (a newAPIAdapter) Exchange(ctx context.Context, handle string, userID uint) (*userauthtransport.AuthLoginResult, error) {
+	result, err := a.auth.ExchangeNewAPI(ctx, handle, userID)
+	if err != nil {
+		return nil, mapUserAuthTransportError(err)
+	}
+	return toUserAuthTransportLoginResult(ctx, a.auth, result)
+}
+
+func (a newAPIAdapter) Binding(userID uint) (bool, string, bool, error) {
+	bound, username, canManage, err := a.auth.NewAPIBinding(userID)
+	return bound, username, canManage, mapUserAuthTransportError(err)
+}
+
+func (a newAPIAdapter) Unbind(userID uint, password string) error {
+	return mapUserAuthTransportError(a.auth.UnbindNewAPI(userID, password))
+}
+
 // userInviteTransportAdapter 将第三方登录补填邀请码用例适配为 transport 端口。
 type userInviteTransportAdapter struct {
 	auth *userauthapp.Service

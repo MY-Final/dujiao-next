@@ -40,7 +40,11 @@ type publicConfigSettingsAdapter struct {
 }
 
 func (a publicConfigSettingsAdapter) GetConfig(defaults map[string]interface{}) (map[string]interface{}, error) {
-	return a.settings.GetConfig(defaults)
+	data, err := a.settings.GetConfig(defaults)
+	if err == nil && a.cfg != nil && a.cfg.NewAPIAuth.Valid() && cache.Enabled() {
+		data["newapi_auth"] = map[string]any{"enabled": true, "origin": a.cfg.NewAPIAuth.StorefrontOrigin}
+	}
+	return data, err
 }
 
 func (a publicConfigSettingsAdapter) GetWalletRechargeChannelIDs() []uint {

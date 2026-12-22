@@ -110,14 +110,14 @@ func SetJSONRequired(ctx context.Context, key string, value interface{}, ttl tim
 	return redisClient.Set(ctx, buildKey(key), payload, ttl).Err()
 }
 
-// GetDelJSONRequired atomically reads and deletes a JSON value. Atomic GETDEL
-// is required for one-time OAuth redirect intents and handoffs; a GET followed
-// by DEL would permit concurrent replay.
+// Redis before 6.2 lacks GETDEL. OAuth state must still be consumed atomically.
+var takeJSON = redis.NewScript(`local v = redis.call('GET', KEYS[1]); if v then redis.call('DEL', KEYS[1]) end; return v`)
+
 func GetDelJSONRequired(ctx context.Context, key string, dest interface{}) (bool, error) {
 	if !Enabled() {
 		return false, ErrUnavailable
 	}
-	val, err := redisClient.GetDel(ctx, buildKey(key)).Result()
+	val, err := takeJSON.Run(ctx, redisClient, []string{buildKey(key)}).Text()
 	if errors.Is(err, redis.Nil) {
 		return false, nil
 	}

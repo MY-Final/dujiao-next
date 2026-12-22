@@ -23,6 +23,7 @@ type Config struct {
 	Bootstrap    BootstrapConfig    `mapstructure:"bootstrap"`
 	TelegramAuth TelegramAuthConfig `mapstructure:"telegram_auth"`
 	GoogleAuth   GoogleAuthConfig   `mapstructure:"google_auth"`
+	NewAPIAuth   NewAPIAuthConfig   `mapstructure:"newapi_auth"`
 	Redis        RedisConfig        `mapstructure:"redis"`
 	Queue        QueueConfig        `mapstructure:"queue"`
 	Upload       UploadConfig       `mapstructure:"upload"`
@@ -462,5 +463,8 @@ func Load() *Config {
 		panic(fmt.Errorf("配置解析失败: %w", err))
 	}
 
+	if cfg.NewAPIAuth.Enabled && !cfg.NewAPIAuth.Valid() {
+		panic("invalid newapi_auth configuration: check issuer, client credentials and storefront origin")
+	}
 	return &cfg
 }

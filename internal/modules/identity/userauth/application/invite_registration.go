@@ -118,6 +118,7 @@ func (s *Service) createUserInTransaction(ctx context.Context, user *userdomain.
 }
 
 type inviteTicketClaims struct {
+	NewAPI   *NewAPIIdentity                   `json:"newapi,omitempty"`
 	Provider string                            `json:"provider"`
 	Google   *googleauthapp.VerifiedIdentity   `json:"google,omitempty"`
 	Telegram *telegramauthapp.IdentityVerified `json:"telegram,omitempty"`
@@ -171,6 +172,8 @@ func (s *Service) CompleteInviteRegistration(ctx context.Context, ticket, invite
 		return nil, err
 	}
 	switch {
+	case claims.Provider == constants.UserOAuthProviderNewAPI && claims.NewAPI != nil:
+		return s.loginNewAPI(ctx, *claims.NewAPI, inviteCode)
 	case claims.Provider == inviteTicketProviderGoogle && claims.Google != nil:
 		verified := claims.Google
 		identity, err := s.userOAuthIdentityRepo.GetByProviderUserID(constants.UserOAuthProviderGoogle, verified.Sub)

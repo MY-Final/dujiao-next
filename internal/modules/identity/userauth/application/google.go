@@ -315,7 +315,7 @@ func activeTransactionUser(tx AuthTransaction, userID uint) (*userdomain.User, e
 }
 
 func newGoogleUser(verified *googleauthapp.VerifiedIdentity) (*userdomain.User, error) {
-	passwordHash, err := generateGooglePlaceholderPassword()
+	passwordHash, err := generateExternalPlaceholderPassword()
 	if err != nil {
 		return nil, err
 	}
@@ -530,6 +530,8 @@ func (s *Service) isUsableExternalIdentity(identity *externalidentitydomain.Iden
 		return false
 	}
 	switch strings.ToLower(strings.TrimSpace(identity.Provider)) {
+	case constants.UserOAuthProviderNewAPI:
+		return s.cfg != nil && s.cfg.NewAPIAuth.Valid() && cache.Enabled() && strings.HasPrefix(identity.ProviderUserID, issuerPrefix(s.cfg.NewAPIAuth.Issuer))
 	case constants.UserOAuthProviderGoogle:
 		if s.googleAuthService == nil {
 			return false
@@ -702,7 +704,7 @@ func googleAuthTime(verified *googleauthapp.VerifiedIdentity, fallback time.Time
 	return &authAt
 }
 
-func generateGooglePlaceholderPassword() (string, error) {
+func generateExternalPlaceholderPassword() (string, error) {
 	seed := make([]byte, 32)
 	if _, err := rand.Read(seed); err != nil {
 		return "", err

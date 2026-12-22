@@ -19,6 +19,22 @@ const (
 	GoogleRedirectHandoffTTL = 2 * time.Minute
 )
 
+// Take operations must atomically read and delete the value.
+type GoogleRedirectStore interface {
+	PutIntent(ctx context.Context, state string, intent GoogleRedirectIntent, ttl time.Duration) error
+	TakeIntent(ctx context.Context, state string) (*GoogleRedirectIntent, error)
+	PutHandoff(ctx context.Context, handle string, handoff GoogleRedirectHandoff, ttl time.Duration) error
+	TakeHandoff(ctx context.Context, handle string) (*GoogleRedirectHandoff, error)
+}
+
+type GoogleRedirectHandoff struct {
+	Flow      string
+	UserID    uint
+	Tenant    GoogleRedirectTenant
+	Identity  googleauthapp.VerifiedIdentity
+	CreatedAt time.Time
+}
+
 // GoogleRedirectTenant is the minimum tenant identity persisted with an OAuth
 // redirect. Host-only cookies are not sufficient because deployments may
 // legitimately serve multiple tenants from one parent domain.
