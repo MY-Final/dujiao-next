@@ -17,7 +17,7 @@ const content = computed(() => {
       goBack: '返回上一頁',
     }
   }
-  if (locale.value === 'en-US') {
+  if (locale.value !== 'zh-CN') {
     return {
       title: 'Access Denied',
       desc: 'Your account does not have permission to access this page. Please contact a super admin.',

@@ -129,7 +129,7 @@ const messages = {
 
 const text = computed(() => {
   if (locale.value === 'zh-TW') return messages['zh-TW']
-  if (locale.value === 'en-US') return messages['en-US']
+  if (locale.value !== 'zh-CN') return messages['en-US']
   return messages['zh-CN']
 })
 

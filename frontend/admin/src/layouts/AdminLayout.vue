@@ -59,6 +59,7 @@ import { useI18n } from 'vue-i18n'
 import { adminAPI } from '@/api/admin'
 import { applySiteIcon } from '@/utils/favicon'
 import { adminUrl } from '@/utils/adminBase'
+import { ADMIN_LOCALE_OPTIONS, setAdminLocale } from '@/i18n'
 
 interface NavGroupItem {
   label: string
@@ -692,8 +693,12 @@ const toggleTheme = () => {
   applyTheme(isDark.value ? 'light' : 'dark')
 }
 
-const applyLocale = (value: string) => {
-  locale.value = value
+const applyLocale = async (value: string) => {
+  try {
+    await setAdminLocale(value)
+  } catch {
+    return
+  }
   localStorage.setItem('admin_locale', value)
 }
 
@@ -726,7 +731,7 @@ onMounted(() => {
 
   const savedLocale = localStorage.getItem('admin_locale')
   if (savedLocale) {
-    applyLocale(savedLocale)
+    void applyLocale(savedLocale)
   }
 
   // Initialize sidebar collapse state
@@ -983,15 +988,15 @@ onBeforeUnmount(() => {
           <div class="flex shrink-0 items-center gap-1">
             <Select
               :model-value="locale"
-              @update:modelValue="(value) => { if (value) applyLocale(String(value)) }"
+              @update:modelValue="(value) => { if (value) void applyLocale(String(value)) }"
             >
-              <SelectTrigger class="h-8 w-[92px] text-xs md:w-[120px]">
+              <SelectTrigger class="h-8 w-[112px] text-xs md:w-[132px]">
                 <SelectValue :placeholder="t('admin.common.lang.zhCN')" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="zh-CN">{{ t('admin.common.lang.zhCN') }}</SelectItem>
-                <SelectItem value="zh-TW">{{ t('admin.common.lang.zhTW') }}</SelectItem>
-                <SelectItem value="en-US">{{ t('admin.common.lang.enUS') }}</SelectItem>
+                <SelectItem v-for="item in ADMIN_LOCALE_OPTIONS" :key="item.code" :value="item.code">
+                  {{ item.name }}
+                </SelectItem>
               </SelectContent>
             </Select>
             <Button size="icon-sm" variant="ghost" @click="toggleTheme">

@@ -1,6 +1,25 @@
 import { createI18n } from 'vue-i18n'
 
-const messages = {
+export const ADMIN_LOCALE_OPTIONS = [
+  { code: 'zh-CN', name: '简体中文' },
+  { code: 'zh-TW', name: '繁體中文' },
+  { code: 'en-US', name: 'English' },
+  { code: 'ja-JP', name: '日本語' },
+  { code: 'fr-FR', name: 'Français' },
+  { code: 'ru-RU', name: 'Русский' },
+  { code: 'vi-VN', name: 'Tiếng Việt' },
+] as const
+
+const localeLoaders: Record<string, () => Promise<{ default: Record<string, unknown> }>> = {
+  'ja-JP': () => import('./locales/ja-JP.json'),
+  'fr-FR': () => import('./locales/fr-FR.json'),
+  'ru-RU': () => import('./locales/ru-RU.json'),
+  'vi-VN': () => import('./locales/vi-VN.json'),
+}
+
+const loadedLocales = new Set(['zh-CN', 'zh-TW', 'en-US'])
+
+export const messages = {
   'zh-CN': {
     adminApiTokens: {
       "rotate": "轮换",
@@ -14361,8 +14380,24 @@ const sanitizeLinkedMessage = <T>(value: T): T => {
 const i18n = createI18n({
   legacy: false,
   locale: 'zh-CN',
-  fallbackLocale: 'zh-CN',
+  fallbackLocale: {
+    'zh-CN': ['en-US'],
+    'zh-TW': ['zh-CN', 'en-US'],
+    default: ['en-US'],
+  },
   messages: sanitizeLinkedMessage(messages),
 })
+
+export async function setAdminLocale(locale: string): Promise<void> {
+  if (!ADMIN_LOCALE_OPTIONS.some((item) => item.code === locale)) return
+  if (!loadedLocales.has(locale)) {
+    const loader = localeLoaders[locale]
+    if (!loader) return
+    const mod = await loader()
+    i18n.global.setLocaleMessage(locale, sanitizeLinkedMessage(mod.default ?? mod) as any)
+    loadedLocales.add(locale)
+  }
+  i18n.global.locale.value = locale as typeof i18n.global.locale.value
+}
 
 export default i18n

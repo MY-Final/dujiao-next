@@ -65,19 +65,15 @@ const getCategoryOptionName = (category: AdminCategory) => {
 }
 
 const getCategoryLeafTip = () => {
-  if (locale.value === 'en-US') {
-    return 'Root categories with child categories cannot receive products directly. Choose a leaf category.'
-  }
-  if (locale.value === 'zh-TW') {
-    return '已有二級分類的一級分類不能直接掛商品，請選擇末級分類'
-  }
-  return '已有二级分类的一级分类不能直接挂商品，请选择末级分类'
+  if (locale.value === 'zh-TW') return '根分類下面還有一級分類，請選擇末級分類'
+  if (locale.value === 'zh-CN') return '根分类下面还有一级分类，请选择末级分类'
+  return 'Root categories with child categories cannot receive products directly. Choose a leaf category.'
 }
 
 const getCategoryRequiredError = () => {
-  if (locale.value === 'en-US') return 'Please select a category'
   if (locale.value === 'zh-TW') return '請選擇商品分類'
-  return '请选择商品分类'
+  if (locale.value === 'zh-CN') return '请选择商品分类'
+  return 'Please select a category'
 }
 
 const isProductCategorySelectable = (categoryID: number | null | undefined) => {
