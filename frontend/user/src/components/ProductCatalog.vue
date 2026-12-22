@@ -70,7 +70,10 @@
         </nav>
       </aside>
 
-      <div class="min-w-0 flex-1 pt-4 lg:pt-0">
+      <div
+        :key="`${selectedCategory ?? 'all'}-${currentPage}-${loading ? 'loading' : 'ready'}`"
+        class="catalog-results min-w-0 flex-1 pt-4 lg:pt-0"
+      >
         <div v-if="loading" :class="isList ? 'theme-float rounded-[22px] bg-card p-2 md:p-3' : gridClass" aria-hidden="true">
           <template v-if="isList">
             <div v-for="i in 8" :key="i" class="flex items-center gap-3 px-2 py-2 md:px-3">
@@ -327,6 +330,28 @@ onUnmounted(cleanup)
   }
   .dark .catalog-rail {
     box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+}
+
+/* 分类 / 分页切换时结果区轻微淡入 */
+.catalog-results {
+  animation: catalog-results-in 220ms var(--ui-ease-out) both;
+}
+
+@keyframes catalog-results-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalog-results {
+    animation: none;
   }
 }
 

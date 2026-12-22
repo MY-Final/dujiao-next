@@ -36,7 +36,7 @@
               <!-- 顶栏：站点标记 + 多轮播序号 -->
               <div class="flex items-center justify-between gap-3">
                 <span
-                  class="inline-flex h-6 items-center gap-1.5 rounded-[7px] border px-2.5 text-[11px] font-semibold backdrop-blur-md"
+                  class="inline-flex h-6 items-center gap-1.5 rounded-[7px] border bg-black/50 px-2.5 text-[11px] font-semibold"
                   :class="heroImage
                     ? 'border-white/20 bg-black/35 text-white/90'
                     : 'border-primary/30 bg-primary/10 text-primary'"
@@ -55,7 +55,7 @@
               </div>
 
               <!-- 主体：真实 Banner 标题 / 副标 / 跳转按钮 + 进度指示器 -->
-              <div class="mt-6">
+              <div :key="currentBannerIndex" class="mt-6 theme-copy-swap">
                 <h2 class="line-clamp-2 max-w-[20em] text-xl font-bold leading-snug tracking-[-0.025em] sm:text-2xl">
                   {{ heroTitle }}
                 </h2>
@@ -70,7 +70,7 @@
                 <div class="mt-5 flex flex-wrap items-center justify-between gap-4">
                   <button
                     type="button"
-                    class="inline-flex h-9 items-center gap-1.5 rounded-[10px] px-4 text-xs font-semibold transition-all hover:opacity-90"
+                    class="inline-flex h-9 items-center gap-1.5 rounded-[10px] px-4 text-xs font-semibold transition-[opacity,transform] hover:opacity-90 active:scale-95"
                     :class="heroImage
                       ? 'bg-white text-slate-950'
                       : 'bg-primary text-primary-foreground shadow-xs'"

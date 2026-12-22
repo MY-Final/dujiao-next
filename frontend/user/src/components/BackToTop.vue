@@ -29,8 +29,13 @@ import { Button } from '@/components/ui/button'
 const { t } = useI18n()
 const visible = ref(false)
 
+let scrollRaf = 0
 const onScroll = () => {
-  visible.value = window.scrollY > 400
+  if (scrollRaf) return
+  scrollRaf = window.requestAnimationFrame(() => {
+    scrollRaf = 0
+    visible.value = window.scrollY > 400
+  })
 }
 
 const scrollToTop = () => {
@@ -38,7 +43,10 @@ const scrollToTop = () => {
 }
 
 onMounted(() => window.addEventListener('scroll', onScroll, { passive: true }))
-onUnmounted(() => window.removeEventListener('scroll', onScroll))
+onUnmounted(() => {
+  window.removeEventListener('scroll', onScroll)
+  if (scrollRaf) window.cancelAnimationFrame(scrollRaf)
+})
 </script>
 
 <style scoped>

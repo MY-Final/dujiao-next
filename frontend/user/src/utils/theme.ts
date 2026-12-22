@@ -1,4 +1,5 @@
 import { ref, watch } from 'vue'
+import { withViewTransition } from './viewTransition'
 
 // 用户主动点击切换后的选择。站点默认主题单独缓存，避免把默认值当成用户偏好。
 const THEME_CHOICE_KEY = 'dujiao_theme_choice'
@@ -76,8 +77,11 @@ watch(theme, applyTheme, { immediate: true })
 export const useTheme = () => {
     const toggleTheme = () => {
         const next: Theme = theme.value === 'dark' ? 'light' : 'dark'
-        theme.value = next
-        writeStorage(THEME_CHOICE_KEY, next)
+        withViewTransition(() => {
+            theme.value = next
+            applyTheme(next)
+            writeStorage(THEME_CHOICE_KEY, next)
+        })
     }
 
     return {

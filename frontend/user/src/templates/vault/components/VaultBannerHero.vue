@@ -44,8 +44,8 @@
           </button>
         </div>
 
-        <div class="mt-auto max-w-[640px] space-y-2.5">
-          <span class="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/45 px-3 py-1 text-[12px] font-bold uppercase tracking-[0.04em] text-white backdrop-blur-sm">
+        <div :key="currentBannerIndex" class="mt-auto max-w-[640px] space-y-2.5 theme-copy-swap">
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/60 px-3 py-1 text-[12px] font-bold uppercase tracking-[0.04em] text-white">
             <Zap class="h-3.5 w-3.5" /> {{ heroBadge }}
           </span>
           <h2 class="text-xl font-extrabold leading-tight text-white sm:text-2xl md:text-[2rem]">{{ heroTitle }}</h2>

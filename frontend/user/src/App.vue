@@ -85,13 +85,29 @@ watch(() => appStore.config?.storefront_template, (value) => rememberTemplate(va
 </script>
 
 <style>
-.page-fade-enter-active,
-.page-fade-leave-active {
-  transition: opacity 200ms ease;
+.page-fade-enter-active {
+  transition: opacity 220ms var(--ui-ease-out), transform 220ms var(--ui-ease-out);
 }
-
-.page-fade-enter-from,
+.page-fade-leave-active {
+  transition: opacity 140ms ease-in, transform 140ms ease-in;
+}
+.page-fade-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
 .page-fade-leave-to {
   opacity: 0;
+  transform: translateY(-4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-fade-enter-active,
+  .page-fade-leave-active {
+    transition: none;
+  }
+  .page-fade-enter-from,
+  .page-fade-leave-to {
+    opacity: 1;
+    transform: none;
+  }
 }
 </style>
