@@ -1271,6 +1271,10 @@ func normalizeLocale(locale string) string {
 		return LocaleZH
 	case strings.HasPrefix(l, "en"):
 		return LocaleEN
+	case strings.HasPrefix(l, "ja"), strings.HasPrefix(l, "fr"),
+		strings.HasPrefix(l, "ru"), strings.HasPrefix(l, "vi"):
+		// 其他语言的后端提示暂以英文回退
+		return LocaleEN
 	default:
 		return LocaleZH
 	}

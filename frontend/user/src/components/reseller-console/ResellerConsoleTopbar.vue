@@ -198,6 +198,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useAppStore } from '../../stores/app'
 import { useUserAuthStore } from '../../stores/userAuth'
 import { useTheme } from '../../utils/theme'
+import { getLocaleShortLabel, LOCALE_OPTIONS } from '../../i18n'
 import { getImageUrl } from '../../utils/image'
 
 defineProps<{
@@ -214,17 +215,9 @@ const { theme, toggleTheme } = useTheme()
 const drawerOpen = ref(false)
 const langOpen = ref(false)
 
-const languages = [
-  { code: 'zh-CN', name: '简体中文' },
-  { code: 'zh-TW', name: '繁體中文' },
-  { code: 'en-US', name: 'English' },
-]
+const languages = LOCALE_OPTIONS
 
-const currentLocaleLabel = computed(() => {
-  if (appStore.locale === 'en-US') return 'EN'
-  if (appStore.locale === 'zh-TW') return '繁'
-  return '简'
-})
+const currentLocaleLabel = computed(() => getLocaleShortLabel(appStore.locale))
 
 const brandSiteName = computed(() => {
   const text = String(appStore.config?.brand?.site_name || '').trim()

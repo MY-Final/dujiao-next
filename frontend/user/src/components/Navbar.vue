@@ -319,6 +319,7 @@ import { useTheme } from '../utils/theme'
 import { getImageUrl } from '../utils/image'
 import { useNavConfig } from '../composables/useNavConfig'
 import { useNavUser } from '../composables/useNavUser'
+import { getLocaleShortLabel, LOCALE_OPTIONS } from '../i18n'
 import {
   Sun, Moon, ShoppingCart, ClipboardList, User, LogOut, Languages,
   EllipsisVertical, X, ChevronRight, ChevronDown,
@@ -345,17 +346,9 @@ const menuItems = primaryNavItems
 // Mobile drawer only shows items NOT in the bottom nav (Home, Products, Cart, Me are in bottom nav)
 const mobileDrawerItems = secondaryNavItems
 
-const languages = [
-  { code: 'zh-CN', name: '简体中文' },
-  { code: 'zh-TW', name: '繁體中文' },
-  { code: 'en-US', name: 'English' },
-]
+const languages = LOCALE_OPTIONS
 
-const currentLocale = computed(() => {
-  const lang = languages.find(l => l.code === appStore.locale)
-  if (!lang) return 'CN'
-  return lang.code === 'en-US' ? 'EN' : (lang.code === 'zh-CN' ? '简' : '繁')
-})
+const currentLocale = computed(() => getLocaleShortLabel(appStore.locale))
 
 const cartCount = computed(() => cartStore.totalItems)
 

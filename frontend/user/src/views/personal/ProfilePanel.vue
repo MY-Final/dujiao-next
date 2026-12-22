@@ -34,9 +34,7 @@
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="zh-CN">简体中文</SelectItem>
-              <SelectItem value="zh-TW">繁體中文</SelectItem>
-              <SelectItem value="en-US">English</SelectItem>
+              <SelectItem v-for="item in LOCALE_OPTIONS" :key="item.code" :value="item.code">{{ item.name }}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -56,6 +54,7 @@
 import { reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { UserCircle } from 'lucide-vue-next'
+import { LOCALE_OPTIONS } from '../../i18n'
 import { pageAlertVariant, pageAlertToneClass, type PageAlert } from '../../utils/alerts'
 import { useUserProfileStore } from '../../stores/userProfile'
 import PanelHeading from '../../components/shared/PanelHeading.vue'

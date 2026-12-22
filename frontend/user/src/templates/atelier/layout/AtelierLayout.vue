@@ -467,6 +467,7 @@ import { useUserAuthStore } from '../../../stores/userAuth'
 import { useNavConfig } from '../../../composables/useNavConfig'
 import { useNavUser } from '../../../composables/useNavUser'
 import { useFooterConfig } from '../../../composables/useFooterConfig'
+import { getLocaleShortLabel, LOCALE_OPTIONS } from '../../../i18n'
 import { useTheme } from '../../../utils/theme'
 import '../styles/atelier.css'
 
@@ -498,16 +499,9 @@ const cartBounce = ref(false)
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent)
 const shortcutLabel = isMac ? '⌘K' : 'Ctrl K'
 
-const languages = [
-  { code: 'zh-CN', name: '简体中文' },
-  { code: 'zh-TW', name: '繁體中文' },
-  { code: 'en-US', name: 'English' },
-]
+const languages = LOCALE_OPTIONS
 
-const currentLocaleLabel = computed(() => {
-  if (appStore.locale === 'en-US') return 'EN'
-  return appStore.locale === 'zh-TW' ? '繁' : '简'
-})
+const currentLocaleLabel = computed(() => getLocaleShortLabel(appStore.locale))
 
 const changeLanguage = (code: string) => {
   appStore.setLocale(code)

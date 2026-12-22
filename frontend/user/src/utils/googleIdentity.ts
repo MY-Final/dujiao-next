@@ -63,6 +63,10 @@ const GOOGLE_BUTTON_LOCALE_MAP: Record<string, string> = {
   'zh-CN': 'zh_CN',
   'zh-TW': 'zh_TW',
   'en-US': 'en_US',
+  'ja-JP': 'ja',
+  'fr-FR': 'fr',
+  'ru-RU': 'ru',
+  'vi-VN': 'vi',
 }
 
 export const resolveGoogleButtonLocale = (locale: unknown): string => {

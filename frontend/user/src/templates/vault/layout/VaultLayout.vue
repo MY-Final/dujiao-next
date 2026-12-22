@@ -161,6 +161,7 @@ import { useCartStore } from '../../../stores/cart'
 import { useUserAuthStore } from '../../../stores/userAuth'
 import { useNavConfig, type NavItem } from '../../../composables/useNavConfig'
 import { useNavUser } from '../../../composables/useNavUser'
+import { LOCALE_OPTIONS } from '../../../i18n'
 import { useTheme } from '../../../utils/theme'
 import { getImageUrl } from '../../../utils/image'
 import { getLocalizedText } from '../../../utils/resellerSiteConfig'
@@ -233,11 +234,7 @@ const contact = computed(() => appStore.config?.contact as { telegram?: string; 
 
 const cartCount = computed(() => cartStore.totalItems)
 
-const languages = [
-  { code: 'zh-CN', name: '简体中文' },
-  { code: 'zh-TW', name: '繁體中文' },
-  { code: 'en-US', name: 'English' },
-]
+const languages = LOCALE_OPTIONS
 
 const changeLanguage = (code: string) => {
   appStore.setLocale(code)

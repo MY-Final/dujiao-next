@@ -2,12 +2,29 @@ import { createI18n } from 'vue-i18n'
 // 默认语言（兜底语言）静态打包，其余语言按需动态加载
 import zhCN from './locales/zh-CN.json'
 
-const supportedLocales = ['zh-CN', 'zh-TW', 'en-US']
+export const LOCALE_OPTIONS = [
+    { code: 'zh-CN', name: '简体中文', short: '简' },
+    { code: 'zh-TW', name: '繁體中文', short: '繁' },
+    { code: 'en-US', name: 'English', short: 'EN' },
+    { code: 'ja-JP', name: '日本語', short: '日' },
+    { code: 'fr-FR', name: 'Français', short: 'FR' },
+    { code: 'ru-RU', name: 'Русский', short: 'RU' },
+    { code: 'vi-VN', name: 'Tiếng Việt', short: 'VI' },
+] as const
+
+const supportedLocales = LOCALE_OPTIONS.map((item) => item.code) as unknown as string[]
+
+export const getLocaleShortLabel = (locale: string) =>
+    LOCALE_OPTIONS.find((item) => item.code === locale)?.short || 'EN'
 
 // 非默认语言的懒加载器：切换语言时才下载对应语言包 chunk
 const localeLoaders: Record<string, () => Promise<{ default: Record<string, unknown> }>> = {
     'zh-TW': () => import('./locales/zh-TW.json'),
     'en-US': () => import('./locales/en-US.json'),
+    'ja-JP': () => import('./locales/ja-JP.json'),
+    'fr-FR': () => import('./locales/fr-FR.json'),
+    'ru-RU': () => import('./locales/ru-RU.json'),
+    'vi-VN': () => import('./locales/vi-VN.json'),
 }
 
 const loadedLocales = new Set(['zh-CN'])
@@ -19,14 +36,18 @@ export function detectLocale(): string {
     const browserLang = navigator.language || ''
     if (supportedLocales.includes(browserLang)) return browserLang
 
-    const langPrefix = browserLang.split('-')[0]
+    const langPrefix = (browserLang.split('-')[0] || '').toLowerCase()
     if (langPrefix === 'zh') {
-        if (browserLang.includes('TW') || browserLang.includes('HK') || browserLang.includes('Hant')) {
+        if (/tw|hk|mo|hant/i.test(browserLang)) {
             return 'zh-TW'
         }
         return 'zh-CN'
     }
     if (langPrefix === 'en') return 'en-US'
+    if (langPrefix === 'ja') return 'ja-JP'
+    if (langPrefix === 'fr') return 'fr-FR'
+    if (langPrefix === 'ru') return 'ru-RU'
+    if (langPrefix === 'vi') return 'vi-VN'
 
     return 'zh-CN'
 }
@@ -34,8 +55,12 @@ export function detectLocale(): string {
 const i18n = createI18n({
     legacy: false,
     locale: 'zh-CN',
-    fallbackLocale: 'zh-CN',
-    // 键断言为 string，避免 locale 类型被收窄为 "zh-CN" 字面量（其余语言在运行时动态注入）
+    fallbackLocale: {
+        'zh-CN': ['en-US'],
+        'zh-TW': ['zh-CN', 'en-US'],
+        default: ['en-US'],
+    },
+    // 初始只内置默认中文，其余语言在切换后按需注入
     messages: { 'zh-CN': zhCN } as Record<string, typeof zhCN>,
 })
 
