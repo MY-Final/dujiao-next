@@ -47,6 +47,7 @@ import {
   BadgeDollarSign,
   Bell,
   ImageIcon,
+  Search,
 } from 'lucide-vue-next'
 import { Menu } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
@@ -666,6 +667,16 @@ const isItemActive = (to: string) => {
   return true
 }
 
+const currentNavLabel = computed(() => {
+  if (isItemActive('/')) return dashboardNavLabel.value
+  for (const group of navGroups.value) {
+    for (const item of group.items) {
+      if (isItemActive(item.to)) return item.label
+    }
+  }
+  return t('admin.layout.workspace')
+})
+
 const applyTheme = (theme: 'light' | 'dark') => {
   isDark.value = theme === 'dark'
   const root = document.documentElement
@@ -750,95 +761,103 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-background text-foreground">
+  <div class="admin-shell min-h-screen bg-background text-foreground">
     <div class="flex min-h-screen">
       <!-- Desktop sidebar -->
       <aside
-        class="hidden md:flex border-r border-border bg-card flex-col sticky top-0 h-screen overflow-y-auto transition-all duration-300"
-        :class="sidebarCollapsed ? 'w-16' : 'w-64'"
+        class="sticky top-0 hidden h-screen flex-col overflow-hidden border-r border-border bg-sidebar text-sidebar-foreground transition-[width] duration-200 md:flex"
+        :class="sidebarCollapsed ? 'w-16' : 'w-60'"
       >
-        <div class="py-6" :class="sidebarCollapsed ? 'px-2' : 'px-6'">
-          <div v-if="!sidebarCollapsed" class="text-xl font-semibold tracking-tight">
-            {{ t('admin.brand') }}
+        <div class="flex h-14 shrink-0 items-center gap-2.5 border-b border-border px-3">
+          <div class="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-foreground text-background">
+            <Boxes class="h-4 w-4" />
           </div>
-          <div v-if="!sidebarCollapsed" class="text-xs text-muted-foreground mt-1">
-            {{ t('admin.layout.controlRoom') }}<span v-if="appVersion"> · {{ appVersion }}</span>
+          <div v-if="!sidebarCollapsed" class="min-w-0">
+            <div class="truncate text-sm font-semibold">{{ t('admin.brand') }}</div>
+            <div class="mt-0.5 flex items-center gap-1.5 text-[11px] text-sidebar-muted">
+              <span class="truncate">{{ t('admin.layout.controlRoom') }}</span>
+              <span v-if="appVersion" class="font-mono text-[10px]">v{{ appVersion }}</span>
+            </div>
           </div>
-          <div v-if="sidebarCollapsed" class="text-lg font-semibold tracking-tight text-center">D&J</div>
         </div>
-        <div v-if="!sidebarCollapsed" class="px-3 pb-2">
-          <Input
-            v-model="navSearch"
-            class="h-8 text-xs"
-            :placeholder="t('admin.navSearch.placeholder')"
-          />
+
+        <div v-if="!sidebarCollapsed" class="px-3 py-3">
+          <div class="relative">
+            <Search class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              v-model="navSearch"
+              class="h-8 border-border bg-background pl-8 text-xs shadow-none"
+              :placeholder="t('admin.navSearch.placeholder')"
+            />
+          </div>
         </div>
-        <nav class="pb-3 space-y-2 flex-1 overflow-y-auto" :class="sidebarCollapsed ? 'px-1.5' : 'px-3'">
-          <!-- Expanded mode -->
+
+        <nav class="flex-1 overflow-y-auto pb-3" :class="sidebarCollapsed ? 'px-2 pt-3' : 'px-2'">
           <template v-if="!sidebarCollapsed">
             <RouterLink
               v-if="showDashboardNav"
               to="/"
-              class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors"
-              :class="isItemActive('/') ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-secondary/70'"
+              class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] transition-colors"
+              :class="isItemActive('/') ? 'bg-sidebar-active font-semibold text-sidebar-active-foreground' : 'text-sidebar-foreground hover:bg-sidebar-accent'"
             >
               <LayoutDashboard class="h-4 w-4 shrink-0" />
               <span>{{ dashboardNavLabel }}</span>
             </RouterLink>
+
             <div
               v-if="!showDashboardNav && filteredNavGroups.length === 0"
-              class="rounded-lg border border-dashed border-border px-3 py-4 text-xs text-muted-foreground"
+              class="mt-2 rounded-md border border-dashed border-border px-3 py-3 text-xs text-muted-foreground"
             >
               {{ t('admin.navSearch.empty') }}
             </div>
-            <div v-for="group in filteredNavGroups" :key="group.id" class="space-y-1">
+
+            <div v-for="group in filteredNavGroups" :key="group.id" class="mt-3">
               <button
                 type="button"
-                class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors hover:bg-secondary/70"
-                :class="isGroupExpanded(group.id) ? 'bg-secondary/40 text-foreground' : 'text-foreground'"
+                class="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
                 @click="toggleGroup(group.id)"
               >
-                <div class="flex min-w-0 items-center gap-3">
-                  <component :is="group.icon" class="h-4 w-4 shrink-0" />
+                <div class="flex min-w-0 items-center gap-2">
+                  <component :is="group.icon" class="h-3.5 w-3.5 shrink-0" />
                   <span class="truncate">{{ group.label }}</span>
                 </div>
                 <component
                   :is="isGroupExpanded(group.id) ? ChevronDown : ChevronRight"
-                  class="h-4 w-4 shrink-0 text-muted-foreground"
+                  class="h-3.5 w-3.5 shrink-0"
                 />
               </button>
-              <div v-show="isGroupExpanded(group.id)" class="space-y-1 pl-9">
+              <div v-show="isGroupExpanded(group.id)" class="mt-0.5 space-y-0.5 pl-4">
                 <RouterLink
                   v-for="item in group.items"
                   :key="`${group.id}-${item.to}`"
                   :to="item.to"
-                  class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors"
-                  :class="isItemActive(item.to) ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:bg-secondary/70 hover:text-foreground'"
+                  class="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] transition-colors"
+                  :class="isItemActive(item.to) ? 'bg-sidebar-active font-semibold text-sidebar-active-foreground' : 'text-sidebar-foreground hover:bg-sidebar-accent'"
                 >
-                  <component v-if="item.icon" :is="item.icon" class="h-3.5 w-3.5 shrink-0" />
+                  <component v-if="item.icon" :is="item.icon" class="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                   <span class="truncate">{{ item.label }}</span>
                 </RouterLink>
               </div>
             </div>
           </template>
-          <!-- Collapsed mode: icon-only -->
+
           <template v-else>
             <RouterLink
               to="/"
-              class="flex items-center justify-center rounded-lg p-2 transition-colors"
-              :class="isItemActive('/') ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-secondary/70'"
+              class="flex items-center justify-center rounded-md p-2 transition-colors"
+              :class="isItemActive('/') ? 'bg-sidebar-active text-sidebar-active-foreground' : 'text-sidebar-foreground hover:bg-sidebar-accent'"
               :title="dashboardNavLabel"
             >
               <LayoutDashboard class="h-4 w-4 shrink-0" />
             </RouterLink>
             <template v-for="group in navGroups" :key="`collapsed-${group.id}`">
-              <div class="my-1 border-t border-border/50" />
+              <div class="my-2 border-t border-border" />
               <RouterLink
                 v-for="item in group.items"
                 :key="`collapsed-${group.id}-${item.to}`"
                 :to="item.to"
-                class="flex items-center justify-center rounded-lg p-2 transition-colors"
-                :class="isItemActive(item.to) ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-secondary/70'"
+                class="flex items-center justify-center rounded-md p-2 transition-colors"
+                :class="isItemActive(item.to) ? 'bg-sidebar-active text-sidebar-active-foreground' : 'text-sidebar-foreground hover:bg-sidebar-accent'"
                 :title="item.label"
               >
                 <component v-if="item.icon" :is="item.icon" class="h-4 w-4 shrink-0" />
@@ -846,97 +865,103 @@ onBeforeUnmount(() => {
             </template>
           </template>
         </nav>
-        <!-- Collapse toggle button -->
+
         <div class="border-t border-border">
-          <div v-if="!sidebarCollapsed" class="px-6 py-3 text-[11px] text-muted-foreground">
-            <p>© {{ new Date().getFullYear() }} Dujiao-Next</p>
+          <div v-if="!sidebarCollapsed" class="px-3 pt-2.5 text-[11px] text-muted-foreground">
+            © {{ new Date().getFullYear() }} Dujiao-Next
           </div>
           <button
             type="button"
-            class="flex w-full items-center justify-center py-3 text-muted-foreground hover:text-foreground hover:bg-secondary/70 transition-colors"
+            class="flex w-full items-center justify-center gap-2 px-3 py-2.5 text-xs text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
             @click="toggleSidebar"
             :title="sidebarCollapsed ? t('admin.layout.expandSidebar') : t('admin.layout.collapseSidebar')"
           >
             <ChevronsLeft v-if="!sidebarCollapsed" class="h-4 w-4" />
             <ChevronsRight v-else class="h-4 w-4" />
+            <span v-if="!sidebarCollapsed">{{ t('admin.layout.collapseSidebar') }}</span>
           </button>
         </div>
       </aside>
 
       <!-- Mobile sidebar (Sheet) -->
       <Sheet v-model:open="mobileNavOpen">
-        <SheetContent side="left" class="w-72 p-0 flex flex-col">
+        <SheetContent side="left" class="flex w-72 flex-col border-border bg-sidebar p-0 text-sidebar-foreground">
           <SheetTitle class="sr-only">{{ t('admin.layout.navigation') }}</SheetTitle>
-          <div class="px-6 py-6">
-            <div class="text-xl font-semibold tracking-tight">
-              {{ t('admin.brand') }}
+          <div class="flex h-14 shrink-0 items-center gap-2.5 border-b border-border px-3">
+            <div class="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-foreground text-background">
+              <Boxes class="h-4 w-4" />
             </div>
-            <div class="text-xs text-muted-foreground mt-1">{{ t('admin.layout.controlRoom') }}</div>
+            <div class="min-w-0">
+              <div class="truncate text-sm font-semibold">{{ t('admin.brand') }}</div>
+              <div class="mt-0.5 truncate text-[11px] text-sidebar-muted">{{ t('admin.layout.controlRoom') }}</div>
+            </div>
           </div>
-          <div class="px-3 pb-2">
-            <Input
-              v-model="navSearch"
-              class="h-8 text-xs"
-              :placeholder="t('admin.navSearch.placeholder')"
-            />
+          <div class="px-3 py-3">
+            <div class="relative">
+              <Search class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                v-model="navSearch"
+                class="h-8 border-border bg-background pl-8 text-xs shadow-none"
+                :placeholder="t('admin.navSearch.placeholder')"
+              />
+            </div>
           </div>
-          <nav class="px-3 pb-3 space-y-2 flex-1 overflow-y-auto">
+          <nav class="flex-1 space-y-0.5 overflow-y-auto px-2 pb-3">
             <RouterLink
               v-if="showDashboardNav"
               to="/"
-              class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors"
-              :class="isItemActive('/') ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-secondary/70'"
+              class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] transition-colors"
+              :class="isItemActive('/') ? 'bg-sidebar-active font-semibold text-sidebar-active-foreground' : 'text-sidebar-foreground hover:bg-sidebar-accent'"
             >
               <LayoutDashboard class="h-4 w-4 shrink-0" />
               <span>{{ dashboardNavLabel }}</span>
             </RouterLink>
             <div
               v-if="!showDashboardNav && filteredNavGroups.length === 0"
-              class="rounded-lg border border-dashed border-border px-3 py-4 text-xs text-muted-foreground"
+              class="rounded-md border border-dashed border-border px-3 py-3 text-xs text-muted-foreground"
             >
               {{ t('admin.navSearch.empty') }}
             </div>
-            <div v-for="group in filteredNavGroups" :key="`mobile-${group.id}`" class="space-y-1">
+            <div v-for="group in filteredNavGroups" :key="`mobile-${group.id}`" class="mt-3">
               <button
                 type="button"
-                class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors hover:bg-secondary/70"
-                :class="isGroupExpanded(group.id) ? 'bg-secondary/40 text-foreground' : 'text-foreground'"
+                class="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
                 @click="toggleGroup(group.id)"
               >
-                <div class="flex min-w-0 items-center gap-3">
-                  <component :is="group.icon" class="h-4 w-4 shrink-0" />
+                <div class="flex min-w-0 items-center gap-2">
+                  <component :is="group.icon" class="h-3.5 w-3.5 shrink-0" />
                   <span class="truncate">{{ group.label }}</span>
                 </div>
                 <component
                   :is="isGroupExpanded(group.id) ? ChevronDown : ChevronRight"
-                  class="h-4 w-4 shrink-0 text-muted-foreground"
+                  class="h-3.5 w-3.5 shrink-0"
                 />
               </button>
-              <div v-show="isGroupExpanded(group.id)" class="space-y-1 pl-9">
+              <div v-show="isGroupExpanded(group.id)" class="mt-0.5 space-y-0.5 pl-4">
                 <RouterLink
                   v-for="item in group.items"
                   :key="`mobile-${group.id}-${item.to}`"
                   :to="item.to"
-                  class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors"
-                  :class="isItemActive(item.to) ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:bg-secondary/70 hover:text-foreground'"
+                  class="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] transition-colors"
+                  :class="isItemActive(item.to) ? 'bg-sidebar-active font-semibold text-sidebar-active-foreground' : 'text-sidebar-foreground hover:bg-sidebar-accent'"
                 >
-                  <component v-if="item.icon" :is="item.icon" class="h-3.5 w-3.5 shrink-0" />
+                  <component v-if="item.icon" :is="item.icon" class="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                   <span class="truncate">{{ item.label }}</span>
                 </RouterLink>
               </div>
             </div>
           </nav>
-          <div class="px-6 py-4 border-t border-border text-[11px] text-muted-foreground space-y-1">
-            <p>© {{ new Date().getFullYear() }} Dujiao-Next <span v-if="appVersion" class="text-muted-foreground/70">{{ appVersion }}</span></p>
+          <div class="border-t border-border px-3 py-2.5 text-[11px] text-muted-foreground">
+            © {{ new Date().getFullYear() }} Dujiao-Next <span v-if="appVersion" class="font-mono">v{{ appVersion }}</span>
           </div>
         </SheetContent>
       </Sheet>
 
-      <div class="flex-1 flex flex-col min-w-0">
-        <header class="flex items-center justify-between border-b border-border bg-background px-4 md:px-8 py-3 md:py-4 gap-2">
-          <div class="flex items-center gap-3">
+      <div class="flex min-w-0 flex-1 flex-col">
+        <header class="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-border bg-background px-4 md:px-6">
+          <div class="flex min-w-0 items-center gap-2">
             <Button size="icon-sm" variant="ghost" class="md:hidden" @click="mobileNavOpen = true">
-              <Menu class="h-5 w-5" />
+              <Menu class="h-4 w-4" />
             </Button>
             <Button
               size="icon-sm"
@@ -948,14 +973,19 @@ onBeforeUnmount(() => {
               <ChevronsRight v-if="sidebarCollapsed" class="h-4 w-4" />
               <ChevronsLeft v-else class="h-4 w-4" />
             </Button>
-            <div class="text-sm text-muted-foreground hidden sm:block">{{ t('admin.layout.workspace') }}</div>
+            <span class="hidden h-4 w-px bg-border sm:block" aria-hidden="true"></span>
+            <div class="flex min-w-0 items-center gap-1.5 text-sm">
+              <span class="hidden text-muted-foreground sm:inline">{{ t('admin.layout.workspace') }}</span>
+              <span class="hidden text-muted-foreground sm:inline">/</span>
+              <span class="truncate font-medium text-foreground">{{ currentNavLabel }}</span>
+            </div>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex shrink-0 items-center gap-1">
             <Select
               :model-value="locale"
               @update:modelValue="(value) => { if (value) applyLocale(String(value)) }"
             >
-              <SelectTrigger class="h-8 w-[100px] md:w-[140px] text-xs">
+              <SelectTrigger class="h-8 w-[92px] text-xs md:w-[120px]">
                 <SelectValue :placeholder="t('admin.common.lang.zhCN')" />
               </SelectTrigger>
               <SelectContent>
@@ -964,22 +994,27 @@ onBeforeUnmount(() => {
                 <SelectItem value="en-US">{{ t('admin.common.lang.enUS') }}</SelectItem>
               </SelectContent>
             </Select>
-            <Button size="icon-sm" variant="outline" @click="toggleTheme">
+            <Button size="icon-sm" variant="ghost" @click="toggleTheme">
               <Sun v-if="isDark" class="h-4 w-4" />
               <Moon v-else class="h-4 w-4" />
             </Button>
             <a v-if="siteUrl" :href="siteUrl" target="_blank" rel="noopener noreferrer">
-              <Button size="icon-sm" variant="outline" :title="t('admin.layout.homePage')">
+              <Button size="icon-sm" variant="ghost" :title="t('admin.layout.homePage')">
                 <Home class="h-4 w-4" />
               </Button>
             </a>
-            <Button variant="outline" size="sm" class="gap-2" @click="handleLogout">
+            <Button
+              variant="ghost"
+              size="sm"
+              class="gap-1.5 text-muted-foreground hover:text-foreground"
+              @click="handleLogout"
+            >
               <LogOut class="h-4 w-4" />
               <span class="hidden sm:inline">{{ t('admin.common.logout') }}</span>
             </Button>
           </div>
         </header>
-        <main class="min-w-0 flex-1 overflow-x-hidden px-4 py-4 md:px-8 md:py-6">
+        <main class="min-w-0 flex-1 overflow-x-hidden px-4 py-5 md:px-6">
           <div class="min-w-0">
             <RouterView />
           </div>
