@@ -13,10 +13,9 @@
     <div class="flex min-w-0 items-center gap-3 max-md:flex-1">
       <div
         class="relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl md:h-16 md:w-16"
-        :class="[hasImage ? 'bg-muted' : 'bg-[hsl(var(--h)_62%_94%)] dark:bg-[hsl(var(--h)_32%_17%)]', soldOut && 'grayscale']"
+        :class="[hasImage ? 'bg-[hsl(var(--h)_58%_88%)] dark:bg-[hsl(var(--h)_32%_22%)]' : 'bg-[hsl(var(--h)_62%_94%)] dark:bg-[hsl(var(--h)_32%_17%)]', soldOut && 'grayscale']"
       >
         <template v-if="hasImage">
-          <img :src="displayImageSrc" alt="" aria-hidden="true" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full scale-150 object-cover opacity-60 blur-lg saturate-150" />
           <img :src="displayImageSrc" :alt="title" loading="lazy" decoding="async" class="pcard-tile relative h-11 w-11 rounded-lg object-cover md:h-12 md:w-12" @error="handleImageError" />
         </template>
         <span v-else aria-hidden="true" class="text-xl font-extrabold text-[hsl(var(--h)_55%_38%)] dark:text-[hsl(var(--h)_55%_76%)]">{{ monogram }}</span>
@@ -96,14 +95,11 @@
       class="relative grid shrink-0 place-items-center overflow-hidden rounded-2xl"
       :class="[
         lead ? 'max-md:aspect-square max-md:w-[42%] md:min-h-32 md:flex-1' : 'aspect-[16/10]',
-        hasImage ? 'bg-muted' : 'bg-[hsl(var(--h)_62%_94%)] dark:bg-[hsl(var(--h)_32%_17%)]',
+        hasImage ? 'bg-[hsl(var(--h)_58%_88%)] dark:bg-[hsl(var(--h)_32%_22%)]' : 'bg-[hsl(var(--h)_62%_94%)] dark:bg-[hsl(var(--h)_32%_17%)]',
         soldOut && 'grayscale',
       ]"
     >
       <template v-if="hasImage">
-        <!-- 同一张图放大模糊，给托盘染上商品自己的色调 -->
-        <img :src="displayImageSrc" alt="" aria-hidden="true" loading="lazy" decoding="async"
-          class="absolute inset-0 h-full w-full scale-150 object-cover opacity-50 blur-2xl saturate-150" />
         <!-- 绝对定位：不让图片的原始尺寸撑高卡片 -->
         <div class="absolute inset-0 flex items-center justify-center">
           <img :src="displayImageSrc" :alt="title" loading="lazy" decoding="async"
