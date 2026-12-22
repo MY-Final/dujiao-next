@@ -1,118 +1,161 @@
 <template>
-  <nav
-    class="fixed top-0 left-0 right-0 z-50 bg-card/80 border-b backdrop-blur-md transition-all"
-    :class="scrolled ? 'py-2 shadow-lg' : 'py-4'"
-    :style="{ transitionDuration: 'var(--ui-duration-normal)' }">
-    <div class="container mx-auto px-4 flex items-center justify-between gap-4">
+  <header
+    class="fixed inset-x-0 top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl transition-shadow duration-300"
+    :class="scrolled ? 'shadow-[0_10px_30px_-24px_rgba(0,0,0,0.4)]' : ''"
+  >
+    <nav
+      class="mx-auto flex max-w-[1280px] items-center justify-between gap-3 px-4 transition-all duration-300"
+      :class="scrolled ? 'h-14' : 'h-16'"
+    >
       <!-- Logo -->
-      <router-link to="/" class="theme-wordmark group relative gap-3" :title="brandSiteName">
+      <router-link to="/" class="group flex min-w-0 shrink-0 items-center gap-2.5" :title="brandSiteName">
         <img
           v-if="brandLogo"
           :src="brandLogo"
           :alt="brandSiteName"
-          class="h-8 max-w-[180px] shrink-0 object-contain"
+          class="h-8 w-8 shrink-0 rounded-xl object-cover transition-transform duration-300 group-hover:scale-105"
         />
-        <span class="theme-wordmark-text">{{ brandSiteName }}</span>
+        <span
+          v-else
+          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary via-indigo-500 to-violet-500 text-sm font-bold text-white shadow-sm transition-transform duration-300 group-hover:scale-105"
+        >
+          {{ brandInitial }}
+        </span>
+        <span class="max-w-40 truncate text-sm font-semibold tracking-tight sm:max-w-56">{{ brandSiteName }}</span>
       </router-link>
 
       <!-- Desktop Menu -->
-      <div class="hidden lg:flex items-center space-x-1 min-w-0 overflow-x-auto scrollbar-hide">
+      <div class="hidden items-center gap-1 rounded-full border border-border/60 bg-secondary/50 p-1 lg:flex">
         <template v-for="item in menuItems" :key="item.key">
-          <Button v-if="item.type === 'route'" as-child variant="ghost" size="sm"
-            class="gap-1.5 text-muted-foreground whitespace-nowrap shrink-0">
-            <router-link :to="item.path" active-class="!bg-secondary !text-foreground">
-              <component :is="item.icon" class="w-4 h-4 shrink-0 opacity-70" />
-              <span>{{ item.label }}</span>
-            </router-link>
-          </Button>
-          <Button v-else as-child variant="ghost" size="sm"
-            class="gap-1.5 text-muted-foreground whitespace-nowrap shrink-0">
-            <a :href="item.path" :target="item.target" rel="noopener noreferrer">
-              <component :is="item.icon" class="w-4 h-4 shrink-0 opacity-70" />
-              <span>{{ item.label }}</span>
-            </a>
-          </Button>
+          <router-link
+            v-if="item.type === 'route'"
+            :to="item.path"
+            class="inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-sm font-medium transition-all"
+            :class="isNavActive(item.path)
+              ? 'bg-card text-foreground shadow-sm'
+              : 'text-muted-foreground hover:text-foreground'"
+          >
+            {{ item.label }}
+          </router-link>
+          <a
+            v-else
+            :href="item.path"
+            :target="item.target"
+            rel="noopener noreferrer"
+            class="inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {{ item.label }}
+          </a>
         </template>
       </div>
 
       <!-- Right Side Actions -->
-      <div class="flex items-center shrink-0 space-x-2 lg:space-x-4">
-        <!-- Cart (desktop only, mobile has bottom nav) -->
-        <Button as-child variant="ghost" size="sm" class="hidden lg:flex relative gap-2 text-muted-foreground">
-          <router-link to="/cart">
-            <ShoppingCart class="w-4 h-4 shrink-0" />
+      <div class="flex shrink-0 items-center gap-1">
+        <!-- Desktop actions -->
+        <div class="hidden items-center gap-1 lg:flex">
+          <router-link
+            to="/cart"
+            class="relative inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary/70 hover:text-foreground"
+          >
+            <ShoppingCart class="h-4 w-4 shrink-0" />
             <span class="text-xs font-medium">{{ t('navbar.cart') }}</span>
-            <span v-if="cartCount > 0"
-              class="absolute -top-1 -right-1 inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none min-w-[1.1rem] bg-foreground text-background"
-              :class="{ 'theme-bounce-in': cartBounce }">
+            <span
+              v-if="cartCount > 0"
+              class="ml-0.5 inline-flex min-w-[1.1rem] items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold leading-none text-primary-foreground"
+              :class="{ 'theme-bounce-in': cartBounce }"
+            >
               {{ cartCount }}
             </span>
           </router-link>
-        </Button>
 
-        <Button v-if="!userAuthStore.isAuthenticated" as-child variant="ghost" size="sm"
-          class="hidden lg:inline-flex gap-1.5 text-muted-foreground whitespace-nowrap">
-          <router-link to="/guest/orders">
-            <ClipboardList class="w-4 h-4 shrink-0 opacity-70" />
+          <router-link
+            v-if="!userAuthStore.isAuthenticated"
+            to="/guest/orders"
+            class="inline-flex h-8 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary/70 hover:text-foreground"
+          >
             {{ t('navbar.guestOrders') }}
           </router-link>
-        </Button>
-        <Button v-if="!userAuthStore.isAuthenticated" as-child variant="ghost" size="sm"
-          class="hidden lg:inline-flex gap-1.5 text-muted-foreground whitespace-nowrap">
-          <router-link to="/auth/login">
-            <LogIn class="w-4 h-4 shrink-0 opacity-70" />
-            {{ t('navbar.login') }}
-          </router-link>
-        </Button>
-        <Button v-if="userAuthStore.isAuthenticated" as-child variant="ghost" size="sm"
-          class="hidden lg:inline-flex gap-1.5 text-muted-foreground whitespace-nowrap">
-          <router-link to="/me">
-            <User class="w-4 h-4 shrink-0 opacity-70" />
+
+          <router-link
+            v-if="userAuthStore.isAuthenticated"
+            to="/me"
+            class="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary/70 hover:text-foreground"
+          >
+            <User class="h-4 w-4 shrink-0" />
             {{ t('navbar.personalCenter') }}
           </router-link>
-        </Button>
-        <Button v-if="userAuthStore.isAuthenticated" variant="ghost" size="sm"
-          class="hidden lg:inline-flex gap-1.5 whitespace-nowrap text-destructive hover:text-destructive hover:bg-destructive/10"
-          @click="userAuthStore.logout()">
-          <LogOut class="w-4 h-4 shrink-0 opacity-70" />
-          {{ t('navbar.logout') }}
-        </Button>
-        <!-- Theme Switcher -->
-        <Button variant="ghost" size="icon" class="text-muted-foreground" @click="toggleTheme">
-          <Sun v-if="theme === 'dark'" class="w-4 h-4" />
-          <Moon v-else class="w-4 h-4" />
-        </Button>
 
-        <!-- Language Switcher (Desktop) -->
-        <Popover v-model:open="langOpen">
-          <PopoverTrigger as-child>
-            <Button variant="ghost" size="sm" class="hidden lg:inline-flex gap-2 text-muted-foreground">
-              <Languages class="w-4 h-4" />
-              <span class="text-xs font-medium uppercase">{{ currentLocale }}</span>
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent align="end" class="w-40 p-2">
-            <div class="px-2 pb-2 mb-2 border-b">
-              <span class="text-xs text-muted-foreground px-2">{{ t('navbar.selectLanguage') }}</span>
-            </div>
-            <button v-for="lang in languages" :key="lang.code" @click="changeLanguage(lang.code)"
-              class="w-full text-left px-3 py-2.5 text-sm rounded-md transition-colors flex items-center justify-between hover:bg-accent hover:text-accent-foreground"
-              :class="{ 'font-semibold text-foreground': appStore.locale === lang.code }">
-              {{ lang.name }}
-              <span v-if="appStore.locale === lang.code" class="w-1.5 h-1.5 rounded-full bg-foreground"></span>
-            </button>
-          </PopoverContent>
-        </Popover>
+          <span class="mx-1.5 h-4 w-px bg-border/70" aria-hidden="true"></span>
 
-        <!-- Mobile Menu Button (more menu, not main nav) -->
-        <Button variant="ghost" size="icon" class="lg:hidden text-muted-foreground [&_svg]:size-5"
-          @click="toggleMobileMenu">
+          <Button variant="ghost" size="icon" class="h-8 w-8 rounded-full text-muted-foreground hover:bg-secondary/70 hover:text-foreground" @click="toggleTheme">
+            <Sun v-if="theme === 'dark'" class="h-4 w-4" />
+            <Moon v-else class="h-4 w-4" />
+          </Button>
+
+          <Popover v-model:open="langOpen">
+            <PopoverTrigger as-child>
+              <Button variant="ghost" size="sm" class="h-8 gap-1.5 rounded-full px-2.5 text-muted-foreground hover:bg-secondary/70 hover:text-foreground">
+                <Languages class="h-4 w-4" />
+                <span class="text-xs font-medium">{{ currentLocale }}</span>
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="end" class="w-40 p-1.5">
+              <div class="px-2 pb-2 mb-1.5 border-b">
+                <span class="text-xs text-muted-foreground">{{ t('navbar.selectLanguage') }}</span>
+              </div>
+              <button
+                v-for="lang in languages"
+                :key="lang.code"
+                class="w-full text-left px-3 py-2 text-sm rounded-lg transition-colors flex items-center justify-between hover:bg-secondary"
+                :class="{ 'font-semibold text-foreground bg-secondary/60': appStore.locale === lang.code }"
+                @click="changeLanguage(lang.code)"
+              >
+                {{ lang.name }}
+                <span v-if="appStore.locale === lang.code" class="h-1.5 w-1.5 rounded-full bg-primary"></span>
+              </button>
+            </PopoverContent>
+          </Popover>
+
+          <span class="mx-1.5 h-4 w-px bg-border/70" aria-hidden="true"></span>
+
+          <Button
+            v-if="!userAuthStore.isAuthenticated"
+            as-child
+            size="sm"
+            class="h-8 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary-hover"
+          >
+            <router-link to="/auth/login">
+              {{ t('navbar.login') }}
+            </router-link>
+          </Button>
+          <Button
+            v-else
+            variant="ghost"
+            size="sm"
+            class="h-8 gap-1.5 rounded-full px-2.5 text-xs font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+            @click="userAuthStore.logout()"
+          >
+            <LogOut class="h-3.5 w-3.5 shrink-0" />
+            {{ t('navbar.logout') }}
+          </Button>
+        </div>
+
+        <!-- Mobile actions -->
+        <Button variant="ghost" size="icon" class="h-9 w-9 rounded-full text-muted-foreground lg:hidden" @click="toggleTheme">
+          <Sun v-if="theme === 'dark'" class="h-4 w-4" />
+          <Moon v-else class="h-4 w-4" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          class="h-9 w-9 rounded-full text-muted-foreground lg:hidden [&_svg]:size-5"
+          @click="toggleMobileMenu"
+        >
           <EllipsisVertical />
         </Button>
       </div>
-    </div>
-
-  </nav>
+    </nav>
+  </header>
 
   <!-- Teleport drawer outside nav to avoid backdrop-filter containing block bug -->
   <Teleport to="body">
@@ -124,7 +167,7 @@
       leave-active-class="transition duration-200 ease-in"
       leave-from-class="opacity-100"
       leave-to-class="opacity-0">
-      <div v-if="showMobileMenu" class="lg:hidden fixed inset-0 z-[60] bg-black/50" @click="showMobileMenu = false" style="overscroll-behavior: none;"></div>
+      <div v-if="showMobileMenu" class="lg:hidden fixed inset-0 z-[60] bg-black/40 backdrop-blur-sm" @click="showMobileMenu = false" style="overscroll-behavior: none;"></div>
     </Transition>
 
     <!-- Mobile Drawer (only items NOT in bottom nav) -->
@@ -189,11 +232,11 @@
               <button v-for="lang in languages" :key="lang.code" @click="changeLanguage(lang.code)"
                 class="w-full text-left px-4 py-2.5 rounded-xl text-sm transition-colors min-h-[44px] flex items-center justify-between"
                 :class="appStore.locale === lang.code
-                  ? 'text-foreground font-semibold'
+                  ? 'text-foreground font-semibold bg-secondary/60'
                   : 'text-muted-foreground hover:text-foreground'">
                 {{ lang.name }}
                 <span v-if="appStore.locale === lang.code"
-                  class="w-1.5 h-1.5 rounded-full bg-foreground"></span>
+                  class="w-1.5 h-1.5 rounded-full bg-primary"></span>
               </button>
             </div>
           </div>
@@ -205,6 +248,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '../stores/app'
 import { useCartStore } from '../stores/cart'
@@ -213,13 +257,14 @@ import { useTheme } from '../utils/theme'
 import { getImageUrl } from '../utils/image'
 import { useNavConfig } from '../composables/useNavConfig'
 import {
-  Sun, Moon, ShoppingCart, ClipboardList, LogIn, User, LogOut, Languages,
+  Sun, Moon, ShoppingCart, ClipboardList, User, LogOut, Languages,
   EllipsisVertical, X,
 } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 
 const { t } = useI18n()
+const route = useRoute()
 const appStore = useAppStore()
 const cartStore = useCartStore()
 const userAuthStore = useUserAuthStore()
@@ -232,6 +277,11 @@ const scrolled = ref(false)
 const cartBounce = ref(false)
 
 const menuItems = primaryNavItems
+
+const isNavActive = (path: string) => {
+  if (path === '/') return route.path === '/'
+  return route.path === path || route.path.startsWith(`${path}/`)
+}
 
 // Mobile drawer only shows items NOT in the bottom nav (Home, Products, Cart, Me are in bottom nav)
 const mobileDrawerItems = secondaryNavItems
@@ -254,6 +304,8 @@ const brandSiteName = computed(() => {
   const text = String(appStore.config?.brand?.site_name || '').trim()
   return text !== '' ? text : 'Dujiao-Next'
 })
+
+const brandInitial = computed(() => brandSiteName.value.trim().charAt(0).toUpperCase() || 'D')
 
 const brandLogo = computed(() => {
   const raw = String(appStore.config?.brand?.site_logo || '').trim()
@@ -289,13 +341,3 @@ onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
 })
 </script>
-
-<style scoped>
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-</style>
