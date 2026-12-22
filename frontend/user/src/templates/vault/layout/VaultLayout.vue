@@ -52,10 +52,22 @@
             </div>
           </div>
 
-          <!-- 登录 / 个人中心 / 退出（桌面） -->
+          <!-- 登录 / 当前用户（个人中心与退出合并为一组） -->
           <template v-if="userAuthStore.isAuthenticated">
-            <RouterLink class="inline-flex items-center gap-2 rounded-full border-2 border-hairline-strong px-3.5 py-1.5 text-[13px] font-bold text-foreground transition-colors hover:border-[color:var(--ink)] max-[900px]:hidden" to="/me"><User class="h-[18px] w-[18px]" /> {{ t('navbar.personalCenter') }}</RouterLink>
-            <button type="button" class="grid h-10 w-10 flex-none place-items-center rounded-full bg-secondary text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive max-[900px]:hidden" :aria-label="t('navbar.logout')" :title="t('navbar.logout')" @click="userAuthStore.logout()"><LogOut class="h-[18px] w-[18px]" /></button>
+            <div class="inline-flex h-10 items-center rounded-full border-2 border-hairline-strong bg-card p-1 max-[900px]:hidden">
+              <RouterLink class="inline-flex h-8 items-center gap-2 rounded-full pl-0.5 pr-2.5 transition-colors hover:bg-secondary" to="/me">
+                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{{ navUserInitial }}</span>
+                <span class="min-w-0 text-left leading-tight">
+                  <span class="flex items-center gap-1.5">
+                    <span class="max-w-24 truncate text-[13px] font-bold text-foreground">{{ navUserName }}</span>
+                    <span v-if="navUserLevel" class="max-w-20 shrink-0 truncate rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">{{ navUserLevel }}</span>
+                  </span>
+                  <span v-if="navUserEmail" class="mt-0.5 block max-w-32 truncate text-[10px] text-muted-foreground">{{ navUserEmail }}</span>
+                </span>
+              </RouterLink>
+              <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
+              <button type="button" class="grid h-8 w-8 flex-none place-items-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive" :aria-label="t('navbar.logout')" :title="t('navbar.logout')" @click="userAuthStore.logout()"><LogOut class="h-4 w-4" /></button>
+            </div>
           </template>
           <RouterLink v-else class="inline-flex items-center gap-2 rounded-full bg-primary px-3.5 py-1.5 text-[13px] font-bold text-primary-foreground transition-colors hover:bg-primary/90 max-[900px]:hidden" to="/auth/login">{{ t('navbar.login') }}</RouterLink>
 
@@ -141,13 +153,14 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
-  Search, Moon, Sun, ShoppingCart, Languages, Menu, X, User, Info, ClipboardList, LogOut, Github,
+  Search, Moon, Sun, ShoppingCart, Languages, Menu, X, Info, ClipboardList, LogOut, Github,
   LayoutGrid, Send, MessageCircle, Mail, Headphones,
 } from 'lucide-vue-next'
 import { useAppStore } from '../../../stores/app'
 import { useCartStore } from '../../../stores/cart'
 import { useUserAuthStore } from '../../../stores/userAuth'
 import { useNavConfig, type NavItem } from '../../../composables/useNavConfig'
+import { useNavUser } from '../../../composables/useNavUser'
 import { useTheme } from '../../../utils/theme'
 import { getImageUrl } from '../../../utils/image'
 import { getLocalizedText } from '../../../utils/resellerSiteConfig'
@@ -191,6 +204,7 @@ const brandDescription = computed(() => {
 })
 
 const { isListMode, blogEnabled, noticeEnabled, aboutEnabled, secondaryNavItems, isNavActive } = useNavConfig()
+const { initial: navUserInitial, displayName: navUserName, email: navUserEmail, levelName: navUserLevel } = useNavUser()
 
 const menuItems = computed<NavItem[]>(() => {
   const items: NavItem[] = []

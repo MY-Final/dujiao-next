@@ -137,24 +137,26 @@
             </span>
           </RouterLink>
 
-          <!-- 登录 / 个人中心 -->
+          <!-- 登录 / 当前用户（个人中心与退出合并为一组） -->
           <template v-if="userAuthStore.isAuthenticated">
-            <RouterLink
-              to="/me"
-              class="hidden h-8 items-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 lg:inline-flex"
-            >
-              <User class="h-3.5 w-3.5" />
-              <span>{{ t('navbar.personalCenter') }}</span>
-            </RouterLink>
-            <button
-              type="button"
-              class="hidden h-8 w-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive lg:grid"
-              :aria-label="t('navbar.logout')"
-              :title="t('navbar.logout')"
-              @click="userAuthStore.logout()"
-            >
-              <LogOut class="h-3.5 w-3.5" />
-            </button>
+            <div class="hidden h-8 items-center rounded-full border border-primary/40 bg-card p-0.5 lg:inline-flex">
+              <RouterLink
+                to="/me"
+                class="inline-flex h-7 items-center gap-2 rounded-full pl-0.5 pr-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-secondary"
+              >
+                <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">{{ navUserInitial }}</span>
+                <span class="max-w-24 truncate">{{ navUserName }}</span>
+              </RouterLink>
+              <button
+                type="button"
+                class="grid h-7 w-7 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                :aria-label="t('navbar.logout')"
+                :title="t('navbar.logout')"
+                @click="userAuthStore.logout()"
+              >
+                <LogOut class="h-3.5 w-3.5" />
+              </button>
+            </div>
           </template>
           <RouterLink
             v-else
@@ -454,7 +456,6 @@ import {
   Send,
   ShoppingCart,
   Sun,
-  User,
   X,
 } from 'lucide-vue-next'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -464,6 +465,7 @@ import { useAppStore } from '../../../stores/app'
 import { useCartStore } from '../../../stores/cart'
 import { useUserAuthStore } from '../../../stores/userAuth'
 import { useNavConfig } from '../../../composables/useNavConfig'
+import { useNavUser } from '../../../composables/useNavUser'
 import { useFooterConfig } from '../../../composables/useFooterConfig'
 import { useTheme } from '../../../utils/theme'
 import '../styles/atelier.css'
@@ -476,6 +478,7 @@ const cartStore = useCartStore()
 const userAuthStore = useUserAuthStore()
 const { theme, toggleTheme } = useTheme()
 const { isListMode, primaryNavItems, secondaryNavItems, isNavActive } = useNavConfig()
+const { initial: navUserInitial, displayName: navUserName } = useNavUser()
 const {
   currentYear,
   brandSiteName,
