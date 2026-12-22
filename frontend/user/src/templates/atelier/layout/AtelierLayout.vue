@@ -6,7 +6,7 @@
     <!-- 顶部居中悬浮玻璃岛导航（Floating Island Dock） -->
     <div class="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-3.5">
       <header
-        class="prism-dock pointer-events-auto mx-auto flex h-[54px] w-full max-w-[1160px] items-center justify-between gap-3 rounded-full px-3 backdrop-blur-xl backdrop-saturate-150 sm:px-4"
+        class="prism-dock pointer-events-auto mx-auto flex h-[54px] w-full max-w-[1160px] items-center justify-between gap-3 rounded-full px-3 sm:px-4"
       >
         <!-- 左：棱镜品牌标志 + 站点名 + 主导航 -->
         <div class="flex min-w-0 items-center gap-4 lg:gap-5">
@@ -36,8 +36,7 @@
                 v-if="item.type === 'route'"
                 :to="item.path"
                 class="inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full px-3 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                :active-class="item.path === '/' ? undefined : '!bg-secondary !font-semibold !text-foreground'"
-                :exact-active-class="item.path === '/' ? '!bg-secondary !font-semibold !text-foreground' : undefined"
+                :class="isNavActive(item.path) ? '!bg-secondary !font-semibold !text-foreground' : ''"
               >
                 {{ item.label }}
               </RouterLink>
@@ -81,7 +80,7 @@
 
           <button
             type="button"
-            class="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            class="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition-[color,background-color,transform] hover:bg-secondary hover:text-foreground active:scale-90"
             :aria-label="t('resellerConsole.common.toggleTheme')"
             @click="toggleTheme"
           >
@@ -233,7 +232,7 @@
                 v-if="item.type === 'route'"
                 :to="item.path"
                 class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                active-class="!bg-primary/10 !font-semibold !text-primary"
+                :class="isNavActive(item.path) ? '!bg-primary/10 !font-semibold !text-primary' : ''"
                 @click="showMobileMenu = false"
               >
                 <component :is="item.icon" class="h-4 w-4 shrink-0 opacity-75" />
@@ -299,7 +298,7 @@
     </main>
 
     <!-- 精密科技三栏页脚 -->
-    <footer class="relative z-10 border-t bg-card/85 text-muted-foreground backdrop-blur-md">
+    <footer class="relative z-10 border-t bg-card text-muted-foreground">
       <div class="mx-auto w-full max-w-[1240px] px-4 py-12 sm:px-6">
         <div
           class="grid grid-cols-1 gap-9 border-b pb-9 md:gap-10"
@@ -476,7 +475,7 @@ const appStore = useAppStore()
 const cartStore = useCartStore()
 const userAuthStore = useUserAuthStore()
 const { theme, toggleTheme } = useTheme()
-const { isListMode, primaryNavItems, secondaryNavItems } = useNavConfig()
+const { isListMode, primaryNavItems, secondaryNavItems, isNavActive } = useNavConfig()
 const {
   currentYear,
   brandSiteName,

@@ -1,4 +1,5 @@
-import { computed, type Component } from 'vue'
+import { computed, ref, type Component } from 'vue'
+import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
     Home, LayoutGrid, Newspaper, Bell, Info,
@@ -7,6 +8,7 @@ import {
 } from 'lucide-vue-next'
 import { useAppStore } from '../stores/app'
 import { getLocalizedText } from '../utils/resellerSiteConfig'
+import { isNavPathActive, type PostType } from '../utils/navActive'
 
 /**
  * 站点导航配置（后台「设置 → 导航」写入的 nav_config）。
@@ -74,9 +76,20 @@ const presetIcons: Record<string, Component> = {
 const isExternalUrl = (url: string): boolean =>
     /^([a-z][a-z0-9+.-]*:)?\/\//i.test(url) || /^(mailto|tel):/i.test(url)
 
+/** 博客与公告共用 /blog/:slug，导航高亮需要等详情加载后按文章类型归属 */
+const activePostType = ref<PostType | null>(null)
+
+export const setActivePostType = (type: PostType | null) => {
+    activePostType.value = type
+}
+
 export const useNavConfig = () => {
     const { t, locale } = useI18n()
     const appStore = useAppStore()
+    const route = useRoute()
+
+    const isNavActive = (path: string) =>
+        isNavPathActive(route.path, route.name, activePostType.value, path)
 
     const navConfig = computed(() => appStore.config?.nav_config as NavConfigRaw | undefined)
 
@@ -148,5 +161,6 @@ export const useNavConfig = () => {
         customNavItems,
         primaryNavItems,
         secondaryNavItems,
+        isNavActive,
     }
 }

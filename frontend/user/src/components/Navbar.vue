@@ -1,10 +1,10 @@
 <template>
   <header
-    class="fixed inset-x-0 top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl transition-shadow duration-300"
+    class="fixed inset-x-0 top-0 z-50 border-b border-border/50 bg-background/95 transition-shadow duration-300"
     :class="scrolled ? 'shadow-[0_10px_30px_-24px_rgba(0,0,0,0.4)]' : ''"
   >
     <nav
-      class="mx-auto flex max-w-[1280px] items-center justify-between gap-3 px-4 transition-all duration-300"
+      class="mx-auto flex max-w-[1280px] items-center justify-between gap-3 px-4"
       :class="scrolled ? 'h-14' : 'h-16'"
     >
       <!-- Logo -->
@@ -87,7 +87,7 @@
 
           <span class="mx-1.5 h-4 w-px bg-border/70" aria-hidden="true"></span>
 
-          <Button variant="ghost" size="icon" class="h-8 w-8 rounded-full text-muted-foreground hover:bg-secondary/70 hover:text-foreground" @click="toggleTheme">
+          <Button variant="ghost" size="icon" class="h-8 w-8 rounded-full text-muted-foreground transition-[color,background-color,transform] hover:bg-secondary/70 hover:text-foreground active:scale-90" @click="toggleTheme">
             <Sun v-if="theme === 'dark'" class="h-4 w-4" />
             <Moon v-else class="h-4 w-4" />
           </Button>
@@ -141,7 +141,7 @@
         </div>
 
         <!-- Mobile actions -->
-        <Button variant="ghost" size="icon" class="h-9 w-9 rounded-full text-muted-foreground lg:hidden" @click="toggleTheme">
+        <Button variant="ghost" size="icon" class="h-9 w-9 rounded-full text-muted-foreground transition-transform active:scale-90 lg:hidden" @click="toggleTheme">
           <Sun v-if="theme === 'dark'" class="h-4 w-4" />
           <Moon v-else class="h-4 w-4" />
         </Button>
@@ -194,7 +194,8 @@
           <template v-for="item in mobileDrawerItems" :key="item.key">
             <Button v-if="item.type === 'route'" as-child variant="ghost"
               class="w-full justify-start gap-3 h-auto py-3 rounded-xl text-sm text-muted-foreground [&_svg]:size-5">
-              <router-link :to="item.path" @click="showMobileMenu = false" active-class="!bg-secondary !text-foreground">
+              <router-link :to="item.path" @click="showMobileMenu = false"
+                :class="isNavActive(item.path) ? '!bg-secondary !text-foreground' : ''">
                 <component :is="item.icon" class="shrink-0 opacity-60" />
                 {{ item.label }}
               </router-link>
@@ -248,7 +249,6 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
-import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '../stores/app'
 import { useCartStore } from '../stores/cart'
@@ -264,12 +264,11 @@ import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 
 const { t } = useI18n()
-const route = useRoute()
 const appStore = useAppStore()
 const cartStore = useCartStore()
 const userAuthStore = useUserAuthStore()
 const { theme, toggleTheme } = useTheme()
-const { primaryNavItems, secondaryNavItems } = useNavConfig()
+const { primaryNavItems, secondaryNavItems, isNavActive } = useNavConfig()
 
 const showMobileMenu = ref(false)
 const langOpen = ref(false)
@@ -277,11 +276,6 @@ const scrolled = ref(false)
 const cartBounce = ref(false)
 
 const menuItems = primaryNavItems
-
-const isNavActive = (path: string) => {
-  if (path === '/') return route.path === '/'
-  return route.path === path || route.path.startsWith(`${path}/`)
-}
 
 // Mobile drawer only shows items NOT in the bottom nav (Home, Products, Cart, Me are in bottom nav)
 const mobileDrawerItems = secondaryNavItems
@@ -321,8 +315,13 @@ const changeLanguage = (langCode: string) => {
   langOpen.value = false
 }
 
+let scrollRaf = 0
 const handleScroll = () => {
-  scrolled.value = window.scrollY > 20
+  if (scrollRaf) return
+  scrollRaf = window.requestAnimationFrame(() => {
+    scrollRaf = 0
+    scrolled.value = window.scrollY > 20
+  })
 }
 
 // Cart badge bounce animation on count change
@@ -339,5 +338,6 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
+  if (scrollRaf) window.cancelAnimationFrame(scrollRaf)
 })
 </script>
