@@ -122,6 +122,15 @@
                   <User class="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                   {{ t('navbar.personalCenter') }}
                 </router-link>
+                <router-link
+                  v-if="appStore.canAccessResellerConsole"
+                  to="/reseller"
+                  class="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary"
+                  @click="userMenuOpen = false"
+                >
+                  <Store class="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  {{ t('resellerConsole.title') }}
+                </router-link>
                 <button
                   type="button"
                   class="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-2 focus-visible:outline-primary"
@@ -322,7 +331,7 @@ import { useNavUser } from '../composables/useNavUser'
 import { getLocaleShortLabel, LOCALE_OPTIONS } from '../i18n'
 import {
   Sun, Moon, ShoppingCart, ClipboardList, User, LogOut, Languages,
-  EllipsisVertical, X, ChevronRight, ChevronDown,
+  EllipsisVertical, X, ChevronRight, ChevronDown, Store,
 } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'

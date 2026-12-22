@@ -2,26 +2,26 @@
   <div class="reseller-console flex min-h-screen flex-col bg-background">
     <ResellerConsoleTopbar :title="currentTitle" :nav-groups="navGroups" />
 
-    <div class="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-0 lg:px-6 lg:py-6">
-      <aside class="hidden w-60 shrink-0 lg:block">
-        <div class="theme-float sticky top-20 rounded-[28px] bg-card p-2">
+    <div class="container mx-auto grid w-full flex-1 grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-12">
+      <aside class="hidden lg:col-span-3 lg:block">
+        <div class="theme-float sticky top-24 rounded-[22px] bg-card p-2">
           <nav class="space-y-2">
             <div v-for="group in navGroups" :key="group.key">
-              <p class="px-4 pb-1 pt-2 text-xs font-medium text-muted-foreground">
+              <p class="px-3 pb-1 pt-2 text-xs font-medium text-muted-foreground">
                 {{ group.title }}
               </p>
-              <div class="space-y-1">
+              <div class="space-y-0.5">
                 <RouterLink
                   v-for="item in group.items"
                   :key="item.to"
                   :to="item.to"
-                  class="flex h-10 items-center gap-2.5 rounded-[14px] px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                  class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                   :class="isActive(item.to)
-                    ? 'bg-foreground font-semibold text-background'
+                    ? 'bg-foreground text-background'
                     : 'text-muted-foreground hover:bg-secondary hover:text-foreground'"
                   :aria-current="isActive(item.to) ? 'page' : undefined"
                 >
-                  <component :is="item.icon" class="h-5 w-5 shrink-0" />
+                  <component :is="item.icon" class="h-4 w-4 shrink-0" />
                   <span class="truncate">{{ item.label }}</span>
                 </RouterLink>
               </div>
@@ -30,7 +30,7 @@
         </div>
       </aside>
 
-      <main class="min-w-0 flex-1 px-4 py-6 lg:px-0 lg:py-0">
+      <main class="min-w-0 lg:col-span-9">
         <ResellerPageState v-if="!profileReady || profileLoading" loading :title="t('resellerConsole.common.loading')" />
         <RouterView v-else-if="canRenderCurrentModule" />
         <Card v-else class="p-6 sm:p-8">

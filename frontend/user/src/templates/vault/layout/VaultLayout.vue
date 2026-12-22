@@ -53,6 +53,10 @@
           </div>
 
           <!-- 登录 / 当前用户（个人中心与退出合并为一组） -->
+          <RouterLink v-if="userAuthStore.isAuthenticated && appStore.canAccessResellerConsole" to="/reseller" class="inline-flex h-10 items-center gap-2 rounded-full px-3 text-[13px] font-bold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground max-[900px]:hidden">
+            <Store class="h-[17px] w-[17px]" />
+            {{ t('resellerConsole.title') }}
+          </RouterLink>
           <template v-if="userAuthStore.isAuthenticated">
             <div class="inline-flex h-10 items-center rounded-full border-2 border-hairline-strong bg-card p-1 max-[900px]:hidden">
               <RouterLink class="inline-flex h-8 items-center gap-2 rounded-full pl-0.5 pr-2.5 transition-colors hover:bg-secondary" to="/me">
@@ -84,6 +88,7 @@
               </template>
               <RouterLink v-if="!userAuthStore.isAuthenticated" to="/guest/orders" class="flex w-full items-center gap-2.5 rounded-sm px-3 py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" @click="moreOpen = false">{{ t('navbar.guestOrders') }}</RouterLink>
               <RouterLink v-if="userAuthStore.isAuthenticated" to="/me" class="flex w-full items-center gap-2.5 rounded-sm px-3 py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" @click="moreOpen = false">{{ t('navbar.personalCenter') }}</RouterLink>
+              <RouterLink v-if="userAuthStore.isAuthenticated && appStore.canAccessResellerConsole" to="/reseller" class="flex w-full items-center gap-2.5 rounded-sm px-3 py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" @click="moreOpen = false">{{ t('resellerConsole.title') }}</RouterLink>
               <RouterLink v-else to="/auth/login" class="flex w-full items-center gap-2.5 rounded-sm px-3 py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" @click="moreOpen = false">{{ t('navbar.login') }}</RouterLink>
               <button v-if="userAuthStore.isAuthenticated" class="flex w-full items-center gap-2.5 rounded-sm px-3 py-2.5 text-left text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" @click="userAuthStore.logout(); moreOpen = false">{{ t('navbar.logout') }}</button>
               <span class="px-3 pb-0.5 pt-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">{{ t('navbar.selectLanguage') }}</span>
@@ -153,7 +158,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
-  Search, Moon, Sun, ShoppingCart, Languages, Menu, X, Info, ClipboardList, LogOut, Github,
+  Search, Moon, Sun, ShoppingCart, Languages, Menu, X, Info, ClipboardList, LogOut, Github, Store,
   LayoutGrid, Send, MessageCircle, Mail, Headphones,
 } from 'lucide-vue-next'
 import { useAppStore } from '../../../stores/app'

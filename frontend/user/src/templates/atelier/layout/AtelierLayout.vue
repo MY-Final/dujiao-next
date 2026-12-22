@@ -138,6 +138,10 @@
           </RouterLink>
 
           <!-- 登录 / 当前用户（个人中心与退出合并为一组） -->
+          <RouterLink v-if="userAuthStore.isAuthenticated && appStore.canAccessResellerConsole" to="/reseller" class="hidden h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground lg:inline-flex">
+            <Store class="h-3.5 w-3.5" />
+            {{ t('resellerConsole.title') }}
+          </RouterLink>
           <template v-if="userAuthStore.isAuthenticated">
             <div class="hidden h-8 items-center rounded-full border border-primary/40 bg-card p-0.5 lg:inline-flex">
               <RouterLink
@@ -261,6 +265,16 @@
             >
               <ClipboardList class="h-4 w-4 shrink-0 opacity-75" />
               <span>{{ t('navbar.guestOrders') }}</span>
+            </RouterLink>
+
+            <RouterLink
+              v-if="userAuthStore.isAuthenticated && appStore.canAccessResellerConsole"
+              to="/reseller"
+              class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              @click="showMobileMenu = false"
+            >
+              <Store class="h-4 w-4 shrink-0 opacity-75" />
+              <span>{{ t('resellerConsole.title') }}</span>
             </RouterLink>
 
             <button
@@ -455,6 +469,7 @@ import {
   Search,
   Send,
   ShoppingCart,
+  Store,
   Sun,
   X,
 } from 'lucide-vue-next'
