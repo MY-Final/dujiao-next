@@ -175,6 +175,16 @@ export const useUserAuthStore = defineStore('user-auth', () => {
         }
     }
 
+    const newAPILogin = async () => {
+        loading.value = true
+        try {
+            const response = await userAuthAPI.newAPIExchange()
+            return handleLoginResponse(response.data.data)
+        } finally {
+            loading.value = false
+        }
+    }
+
     const clearInviteTicket = () => {
         inviteTicket.value = ''
     }
@@ -239,6 +249,7 @@ export const useUserAuthStore = defineStore('user-auth', () => {
         telegramMiniAppLogin,
         googleLogin,
         googleRedirectLogin,
+        newAPILogin,
         clearInviteTicket,
         completeInviteRegistration,
         forgotPassword,

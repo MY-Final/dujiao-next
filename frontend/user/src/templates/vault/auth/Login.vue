@@ -148,6 +148,9 @@
               <span class="h-px flex-1 bg-border"></span><span>{{ t('auth.login.socialOr') }}</span><span class="h-px flex-1 bg-border"></span>
             </div>
             <div class="grid gap-3">
+              <Button v-if="showNewAPI" type="button" variant="outline" class="h-11 w-full" :disabled="newAPIPending || userAuthStore.loading" @click="startNewAPI">
+                {{ t('auth.login.newAPI') }}
+              </Button>
               <div v-if="showTelegramWidget" class="grid gap-2">
                 <div ref="telegramWidgetRef" class="flex justify-center"></div>
                 <p class="text-center text-xs text-muted-foreground">{{ t('auth.login.telegramHint') }}</p>
@@ -218,6 +221,7 @@ const {
   imageCaptchaRef, turnstileRef, handleCaptchaConfigStale,
   registrationEnabled, emailVerificationEnabled, inviteOnlyEnabled, registerLink, continueAfterLogin,
   showTelegramWidget, telegramWidgetRef, showTelegramOidc, startTelegramOidc,
+  showNewAPI, newAPIPending, startNewAPI,
   showMiniAppLoginHint, attemptingMiniAppLogin, showTelegramMiniAppEntry, openTelegramMiniAppEntry,
   googleClientID, googleButtonLocale, googleIdentityUXMode, googleRedirectLoginURI,
   prepareGoogleRedirectLogin, showGoogleLogin, showThirdPartyLogin,

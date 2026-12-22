@@ -15,6 +15,8 @@
         <AlertDescription>{{ securityAlert.message }}</AlertDescription>
       </Alert>
 
+      <NewAPIBindingSection v-if="newAPIEnabled" @changed="finishExternalIdentityMutation" />
+
       <TelegramBindingSection
         :telegram-enabled="telegramEnabled"
         :telegram-bound="telegramBound"
@@ -123,6 +125,7 @@ import {
 } from '../../utils/googleRedirect'
 import TelegramBindingSection from '../../components/security/TelegramBindingSection.vue'
 import GoogleBindingSection from '../../components/security/GoogleBindingSection.vue'
+import NewAPIBindingSection from '../../components/security/NewAPIBindingSection.vue'
 import EmailChangeForm from '../../components/security/EmailChangeForm.vue'
 import LoginHistorySection from '../../components/security/LoginHistorySection.vue'
 import PasswordChangeForm from '../../components/security/PasswordChangeForm.vue'
@@ -162,6 +165,8 @@ const telegramLoginMode = computed(() => String(telegramConfig.value?.mode || ''
 const telegramEnabled = computed(() => !!telegramConfig.value?.enabled && telegramBotUsername.value !== '')
 const telegramBound = computed(() => !!userProfileStore.telegramBinding?.bound)
 const googleConfig = computed(() => appStore.config?.google_auth || null)
+const newAPIEnabled = computed(() => appStore.config?.newapi_auth?.enabled === true &&
+  appStore.config.newapi_auth.origin === window.location.origin && !appStore.isResellerTenant)
 const googleClientID = computed(() => String(googleConfig.value?.client_id || '').trim())
 const googleEnabled = computed(() => !!googleConfig.value?.enabled && googleClientID.value !== '')
 const googleButtonLocale = computed(() => String(appStore.locale || '').trim())

@@ -17,6 +17,7 @@ import {
   createGoogleRedirectIntent,
   createGoogleRedirectPreparedIntent,
   getGoogleRedirectSessionStorage,
+  normalizeGoogleRedirectReturnPath,
   shouldResumeGoogleRedirect2FA,
   storeGoogleRedirectIntent,
   tryBuildGoogleRedirectCredentialCallbackURL,
@@ -110,7 +111,10 @@ export function useLogin() {
     googleClientID.value,
     isTelegramMiniApp.value,
   ) && googleRedirectAvailable)
-  const showThirdPartyLogin = computed(() => hasThirdPartyLoginOption(
+  const showNewAPI = computed(() => appStore.config?.newapi_auth?.enabled === true &&
+    appStore.config.newapi_auth.origin === window.location.origin && !appStore.isResellerTenant && !isTelegramMiniApp.value)
+  const newAPIPending = ref(false)
+  const showThirdPartyLogin = computed(() => showNewAPI.value || hasThirdPartyLoginOption(
     showTelegramWidget.value,
     showTelegramOidc.value,
     showMiniAppLoginHint.value,
@@ -383,6 +387,20 @@ export function useLogin() {
     }
   }
 
+  const startNewAPI = async () => {
+    if (newAPIPending.value) return
+    newAPIPending.value = true
+    error.value = ''
+    try {
+      sessionStorage.setItem('newapi_return', normalizeGoogleRedirectReturnPath(route.query.redirect))
+      const { data } = await userAuthAPI.newAPIStart()
+      window.location.assign(data.data.auth_url)
+    } catch (err) {
+      error.value = err instanceof Error ? err.message : t('auth.login.newAPIFailed')
+      newAPIPending.value = false
+    }
+  }
+
   const startTelegramOidc = async () => {
     error.value = ''
     try {
@@ -431,6 +449,22 @@ export function useLogin() {
 
   onMounted(async () => {
     await appStore.loadConfig(true)
+    if (route.query.newapi) {
+      const ready = route.query.newapi === 'ready'
+      try {
+        const redirect = normalizeGoogleRedirectReturnPath(sessionStorage.getItem('newapi_return'))
+        sessionStorage.removeItem('newapi_return')
+        await router.replace({ path: '/auth/login', query: { redirect } })
+        if (!ready || !showNewAPI.value) {
+          error.value = t('auth.login.newAPIFailed')
+        } else {
+          await continueAfterLogin(await userAuthStore.newAPILogin())
+          return
+        }
+      } catch (err) {
+        error.value = err instanceof Error ? err.message : t('auth.login.newAPIFailed')
+      }
+    }
     const win = window as Window & Record<string, any>
     win[telegramCallbackName] = handleTelegramAuth
     renderTelegramWidget()
@@ -512,6 +546,7 @@ export function useLogin() {
     inviteOnlyEnabled,
     registerLink,
     continueAfterLogin,
+    showNewAPI, newAPIPending, startNewAPI,
     // telegram
     showTelegramWidget,
     telegramWidgetRef,

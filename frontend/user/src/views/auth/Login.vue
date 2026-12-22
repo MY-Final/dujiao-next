@@ -281,6 +281,9 @@
                 <span class="h-px flex-1 bg-border/70"></span>
               </div>
               <div class="space-y-3">
+                <Button v-if="showNewAPI" type="button" variant="outline" class="h-11 w-full" :disabled="newAPIPending || userAuthStore.loading" @click="startNewAPI">
+                  {{ t('auth.login.newAPI') }}
+                </Button>
                 <div v-if="showTelegramWidget" class="space-y-2">
                   <div ref="telegramWidgetRef" class="flex justify-center"></div>
                   <p class="text-center text-xs text-muted-foreground">
@@ -394,6 +397,7 @@ const {
   imageCaptchaRef, turnstileRef, handleCaptchaConfigStale,
   registrationEnabled, emailVerificationEnabled, inviteOnlyEnabled, registerLink, continueAfterLogin,
   showTelegramWidget, telegramWidgetRef, showTelegramOidc, startTelegramOidc,
+  showNewAPI, newAPIPending, startNewAPI,
   showMiniAppLoginHint, attemptingMiniAppLogin, showTelegramMiniAppEntry, openTelegramMiniAppEntry,
   googleClientID, googleButtonLocale, googleIdentityUXMode, googleRedirectLoginURI,
   prepareGoogleRedirectLogin, showGoogleLogin, showThirdPartyLogin,

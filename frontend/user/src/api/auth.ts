@@ -15,6 +15,12 @@ export const userAuthAPI = {
     telegramOidcCallback: (data: { code: string; state: string }) =>
         userApi.post('/auth/telegram/oidc/callback', data),
     googleLogin: (data: GoogleCredentialPayload) => userApi.post('/auth/google/login', data),
+    newAPIStart: () => api.post('/auth/newapi/start', {}),
+    newAPIExchange: () => api.post('/auth/newapi/exchange', {}),
+    newAPIBinding: () => userApi.get('/me/newapi'),
+    newAPIBindStart: (password: string) => userApi.post('/me/newapi/bind/start', { password }),
+    newAPIBindExchange: () => userApi.post('/me/newapi/bind/exchange', {}),
+    newAPIUnbind: (password: string) => userApi.post('/me/newapi/unbind', { password }),
     googleRedirectIntent: () =>
         userApi.post(GOOGLE_REDIRECT_API_PATHS.loginIntent, {}, { credentials: 'include' }),
     googleRedirectExchange: () =>
