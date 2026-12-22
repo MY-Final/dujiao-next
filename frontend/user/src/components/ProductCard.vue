@@ -17,7 +17,7 @@
       >
         <template v-if="hasImage">
           <img :src="displayImageSrc" alt="" aria-hidden="true" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full scale-150 object-cover opacity-60 blur-lg saturate-150" />
-          <img :src="displayImageSrc" :alt="title" loading="lazy" decoding="async" class="pcard-tile relative h-9 w-9 rounded-lg object-cover md:h-10 md:w-10" @error="handleImageError" />
+          <img :src="displayImageSrc" :alt="title" loading="lazy" decoding="async" class="pcard-tile relative h-11 w-11 rounded-lg object-cover md:h-12 md:w-12" @error="handleImageError" />
         </template>
         <span v-else aria-hidden="true" class="text-xl font-extrabold text-[hsl(var(--h)_55%_38%)] dark:text-[hsl(var(--h)_55%_76%)]">{{ monogram }}</span>
       </div>
@@ -107,7 +107,7 @@
         <!-- 绝对定位：不让图片的原始尺寸撑高卡片 -->
         <div class="absolute inset-0 flex items-center justify-center">
           <img :src="displayImageSrc" :alt="title" loading="lazy" decoding="async"
-            class="pcard-tile h-[62%] w-auto max-w-[80%] rounded-xl object-cover"
+            class="pcard-tile h-[70%] w-auto max-w-[86%] rounded-xl object-cover"
             :class="lead && 'md:h-[56%] md:rounded-2xl'"
             @error="handleImageError" />
         </div>

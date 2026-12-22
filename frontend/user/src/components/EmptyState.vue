@@ -1,6 +1,6 @@
 <template>
   <div
-    class="text-center theme-slide-up rounded-[22px] border border-dashed"
+    class="theme-slide-up rounded-[22px] border border-border/50 bg-card text-center theme-float"
     :class="[
       sizeClass,
     ]"

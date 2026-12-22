@@ -1,8 +1,8 @@
 <template>
   <footer
     class="relative bg-card/90 text-muted-foreground border-t overflow-hidden">
-    <div class="container mx-auto px-4 py-16 relative">
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12 mb-16">
+    <div class="container mx-auto px-4 py-12 relative">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-10 mb-10">
         <!-- Brand -->
         <div class="col-span-2 space-y-6">
           <div class="flex items-center space-x-3">
@@ -37,7 +37,7 @@
 
         <!-- Links -->
         <div>
-          <h4 class="text-foreground font-bold mb-6">{{ t('footer.quickLinks') }}</h4>
+          <h4 class="text-foreground font-bold mb-4">{{ t('footer.quickLinks') }}</h4>
           <ul class="space-y-3 text-sm">
             <li v-for="item in quickLinks" :key="item.path">
               <router-link :to="item.path" class="text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2 group">
@@ -50,7 +50,7 @@
 
         <!-- Contact -->
         <div>
-          <h4 class="text-foreground font-bold mb-6">{{ t('footer.contact') }}</h4>
+          <h4 class="text-foreground font-bold mb-4">{{ t('footer.contact') }}</h4>
           <div class="space-y-4">
             <a v-if="config?.contact?.telegram" :href="config.contact.telegram" target="_blank"
               rel="noopener noreferrer"
@@ -87,7 +87,7 @@
 
       <!-- Copyright -->
       <div
-        class="border-t pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
+        class="border-t pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
         <div class="space-y-1 text-center md:text-left">
           <p>&copy; {{ currentYear }} {{ brandSiteName }}. {{ t('footer.rights') }}</p>
           <p class="flex items-center justify-center gap-1 md:justify-start">

@@ -45,7 +45,7 @@
             <div
               class="flex shrink-0 items-center justify-center overflow-hidden rounded-2xl"
               :class="[
-                index === 0 ? 'h-48 md:h-auto md:min-h-64 md:w-1/2' : 'h-44',
+                index === 0 ? 'h-48 md:aspect-[16/10] md:h-auto md:min-h-0 md:w-1/2 md:self-center' : 'h-44',
                 post.thumbnail ? 'bg-secondary' : 'bg-[hsl(var(--h)_62%_94%)] dark:bg-[hsl(var(--h)_32%_17%)]',
               ]"
               :style="{ '--h': placeholderHue(post.id) }"

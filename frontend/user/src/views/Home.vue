@@ -6,7 +6,7 @@
         <div v-if="bannerLoading" class="theme-skeleton" :class="[bannerSizeClass, showNewsPanel ? 'lg:col-span-8' : 'lg:col-span-12']"></div>
         <div
           v-else
-          class="relative isolate flex flex-col justify-end overflow-hidden bg-neutral-900 p-5 md:p-9"
+          class="relative isolate flex flex-col justify-end overflow-hidden rounded-[28px] bg-neutral-900 p-5 md:p-9"
           :class="[bannerSizeClass, showNewsPanel ? 'lg:col-span-8' : 'lg:col-span-12']"
           @touchstart="onBannerTouchStart"
           @touchend="onBannerTouchEnd"
@@ -130,7 +130,7 @@
             <div class="mt-auto pt-4"><span class="theme-pill-link group-hover:bg-foreground group-hover:text-background">{{ t('blog.readMore') }}<ChevronRight class="h-3.5 w-3.5" aria-hidden="true" /></span></div>
           </article>
         </div>
-        <div v-else class="rounded-2xl border border-dashed py-12 text-center text-muted-foreground">
+        <div v-else class="theme-float rounded-[22px] bg-card py-10 text-center text-sm text-muted-foreground">
           {{ t('blog.empty') }}
         </div>
       </div>
