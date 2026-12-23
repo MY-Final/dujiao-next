@@ -34,15 +34,26 @@ func (publicConfigCacheAdapter) SetJSON(ctx context.Context, key string, value i
 	return cache.SetJSON(ctx, key, value, ttl)
 }
 
+type newAPIAuthConfigSource interface {
+	Config() config.NewAPIAuthConfig
+}
+
 type publicConfigSettingsAdapter struct {
-	settings *settingsapp.Service
-	cfg      *config.Config
+	settings   *settingsapp.Service
+	cfg        *config.Config
+	newAPIAuth newAPIAuthConfigSource
 }
 
 func (a publicConfigSettingsAdapter) GetConfig(defaults map[string]interface{}) (map[string]interface{}, error) {
 	data, err := a.settings.GetConfig(defaults)
-	if err == nil && a.cfg != nil && a.cfg.NewAPIAuth.Valid() && cache.Enabled() {
-		data["newapi_auth"] = map[string]any{"enabled": true, "origin": a.cfg.NewAPIAuth.StorefrontOrigin}
+	newAPIAuthCfg := config.NewAPIAuthConfig{}
+	if a.newAPIAuth != nil {
+		newAPIAuthCfg = a.newAPIAuth.Config()
+	} else if a.cfg != nil {
+		newAPIAuthCfg = a.cfg.NewAPIAuth
+	}
+	if err == nil && newAPIAuthCfg.Valid() && cache.Enabled() {
+		data["newapi_auth"] = map[string]any{"enabled": true, "origin": newAPIAuthCfg.StorefrontOrigin}
 	}
 	return data, err
 }

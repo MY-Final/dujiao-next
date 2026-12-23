@@ -37,7 +37,7 @@ func NewHandler(c *container.Container) *publicconfigtransport.Handler {
 	}
 	return publicconfigtransport.NewHandler(
 		publicConfigCacheAdapter{},
-		publicConfigSettingsAdapter{settings: c.SettingService, cfg: c.Config},
+		publicConfigSettingsAdapter{settings: c.SettingService, cfg: c.Config, newAPIAuth: c.NewAPIAuthRuntime},
 		publicConfigPaymentAdapter{payments: c.PaymentService},
 		captcha,
 		telegram,

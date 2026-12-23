@@ -531,7 +531,8 @@ func (s *Service) isUsableExternalIdentity(identity *externalidentitydomain.Iden
 	}
 	switch strings.ToLower(strings.TrimSpace(identity.Provider)) {
 	case constants.UserOAuthProviderNewAPI:
-		return s.cfg != nil && s.cfg.NewAPIAuth.Valid() && cache.Enabled() && strings.HasPrefix(identity.ProviderUserID, issuerPrefix(s.cfg.NewAPIAuth.Issuer))
+		cfg := s.newAPIAuthConfig()
+		return cfg.Valid() && cache.Enabled() && strings.HasPrefix(identity.ProviderUserID, issuerPrefix(cfg.Issuer))
 	case constants.UserOAuthProviderGoogle:
 		if s.googleAuthService == nil {
 			return false

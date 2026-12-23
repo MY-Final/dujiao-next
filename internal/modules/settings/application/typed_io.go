@@ -251,6 +251,38 @@ func (s *Service) PatchGoogleAuthSetting(defaultCfg config.GoogleAuthConfig, pat
 	return next, nil
 }
 
+// GetNewAPIAuthSetting 获取 New-API OIDC 登录配置。
+func (s *Service) GetNewAPIAuthSetting(defaultCfg config.NewAPIAuthConfig) (settingssecurity.NewAPIAuthSetting, error) {
+	fallback := settingssecurity.DefaultNewAPIAuthSetting(defaultCfg)
+	if s == nil {
+		return fallback, nil
+	}
+	value, err := s.GetByKey(constants.SettingKeyNewAPIAuthConfig)
+	if err != nil {
+		return fallback, err
+	}
+	if value == nil {
+		return fallback, nil
+	}
+	return settingssecurity.DecodeNewAPIAuthSetting(value, fallback), nil
+}
+
+// PatchNewAPIAuthSetting 基于补丁更新 New-API OIDC 登录配置。
+func (s *Service) PatchNewAPIAuthSetting(defaultCfg config.NewAPIAuthConfig, patch settingssecurity.NewAPIAuthSettingPatch) (settingssecurity.NewAPIAuthSetting, error) {
+	current, err := s.GetNewAPIAuthSetting(defaultCfg)
+	if err != nil {
+		return settingssecurity.NewAPIAuthSetting{}, err
+	}
+	next := settingssecurity.ApplyNewAPIAuthSettingPatch(current, patch)
+	if err := settingssecurity.ValidateNewAPIAuthSetting(next); err != nil {
+		return settingssecurity.NewAPIAuthSetting{}, err
+	}
+	if _, err := s.Update(constants.SettingKeyNewAPIAuthConfig, map[string]interface{}(settingssecurity.EncodeNewAPIAuthSetting(next))); err != nil {
+		return settingssecurity.NewAPIAuthSetting{}, err
+	}
+	return next, nil
+}
+
 // GetOrderEmailTemplateSetting 获取订单邮件模板配置（优先 settings，空时回退默认）。
 func (s *Service) GetOrderEmailTemplateSetting() (settingsmessaging.OrderEmailTemplateSetting, error) {
 	fallback := settingsmessaging.DefaultOrderEmailTemplateSetting()

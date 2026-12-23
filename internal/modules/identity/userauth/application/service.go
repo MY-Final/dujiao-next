@@ -71,6 +71,7 @@ type Service struct {
 	emailBrandResolver    mailbrand.Resolver
 	telegramAuthService   *telegramauthapp.Service
 	googleAuthService     *googleauthapp.Service
+	newAPIConfigSource    newAPIConfigSource
 	googleRedirectStore   GoogleRedirectStore
 	memberLevelSvc        MemberLevelAssigner
 	authUnitOfWork        AuthUnitOfWork
@@ -79,6 +80,24 @@ type Service struct {
 
 type MemberLevelAssigner interface {
 	AssignDefaultLevel(userID uint) error
+}
+
+type newAPIConfigSource interface {
+	Config() config.NewAPIAuthConfig
+}
+
+func (s *Service) SetNewAPIConfigSource(source newAPIConfigSource) {
+	s.newAPIConfigSource = source
+}
+
+func (s *Service) newAPIAuthConfig() config.NewAPIAuthConfig {
+	if s.newAPIConfigSource != nil {
+		return s.newAPIConfigSource.Config()
+	}
+	if s.cfg != nil {
+		return s.cfg.NewAPIAuth
+	}
+	return config.NewAPIAuthConfig{}
 }
 
 // SetMemberLevelService 设置会员等级服务

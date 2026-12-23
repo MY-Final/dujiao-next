@@ -39,6 +39,11 @@ var defaultSettingRegistry = MustNewRegistry(
 		Effects:   []Effect{EffectInvalidatePublicConfigCache},
 	},
 	Definition{
+		Key:       constants.SettingKeyNewAPIAuthConfig,
+		Normalize: settingssecurity.NormalizeNewAPIAuthSettingJSON,
+		Effects:   []Effect{EffectInvalidatePublicConfigCache},
+	},
+	Definition{
 		Key: constants.SettingKeyNotificationCenterConfig,
 		Normalize: func(value jsonmap.JSON) jsonmap.JSON {
 			setting := settingsmessaging.DecodeNotificationCenterSetting(value, settingsmessaging.NotificationCenterDefaultSetting())

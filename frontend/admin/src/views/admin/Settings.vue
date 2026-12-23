@@ -84,6 +84,7 @@ const tabs = computed(() => [
   { label: t('admin.settings.tabs.captcha'), value: 'captcha' },
   { label: t('admin.settings.tabs.telegram'), value: 'telegram' },
   { label: t('admin.settings.tabs.google'), value: 'google' },
+  { label: t('admin.settings.tabs.newapi'), value: 'newapi' },
   { label: t('admin.settings.tabs.dashboard'), value: 'dashboard' },
   { label: t('admin.settings.tabs.upstreamSync'), value: 'upstream_sync' },
 ])
@@ -291,6 +292,20 @@ const googleForm = reactive({
   client_id: '',
 })
 
+const newapiForm = reactive({
+  enabled: false,
+  issuer: '',
+  storefront_origin: '',
+  client_id: '',
+  client_secret: '',
+  has_client_secret: false,
+})
+
+const newAPICallbackURI = computed(() => {
+  const origin = newapiForm.storefront_origin.trim().replace(/\/+$/, '')
+  return origin ? `${origin}/api/v1/auth/newapi/callback` : ''
+})
+
 const createOrderEmailLocalizedTemplate = () => ({ subject: '', body: '' })
 const createOrderEmailSceneTemplate = () => ({
   'zh-CN': createOrderEmailLocalizedTemplate(),
@@ -374,13 +389,14 @@ const notifyErrorIfNeeded = (err: unknown, fallback: string) => {
 const fetchSettings = async () => {
   loading.value = true
   try {
-    const [siteRes, orderRes, smtpRes, captchaRes, telegramRes, googleRes, dashboardRes, registrationRes, orderEmailTmplRes] = await Promise.all([
+    const [siteRes, orderRes, smtpRes, captchaRes, telegramRes, googleRes, newapiRes, dashboardRes, registrationRes, orderEmailTmplRes] = await Promise.all([
       adminAPI.getSettings({ key: 'site_config' }),
       adminAPI.getSettings({ key: 'order_config' }),
       adminAPI.getSMTPSettings(),
       adminAPI.getCaptchaSettings(),
       adminAPI.getTelegramAuthSettings(),
       adminAPI.getGoogleAuthSettings(),
+      adminAPI.getNewAPIAuthSettings(),
       adminAPI.getSettings({ key: 'dashboard_config' }),
       adminAPI.getSettings({ key: 'registration_config' }),
       adminAPI.getOrderEmailTemplateSettings(),
@@ -546,6 +562,16 @@ const fetchSettings = async () => {
       const google = googleRes.data.data as Record<string, unknown>
       googleForm.enabled = !!google.enabled
       googleForm.client_id = String(google.client_id || '')
+    }
+
+    if (newapiRes.data && newapiRes.data.data) {
+      const newapi = newapiRes.data.data as Record<string, unknown>
+      newapiForm.enabled = !!newapi.enabled
+      newapiForm.issuer = String(newapi.issuer || '')
+      newapiForm.storefront_origin = String(newapi.storefront_origin || '')
+      newapiForm.client_id = String(newapi.client_id || '')
+      newapiForm.client_secret = ''
+      newapiForm.has_client_secret = !!newapi.has_client_secret
     }
 
     if (dashboardRes.data && dashboardRes.data.data) {
@@ -740,6 +766,26 @@ const saveGoogleAuthSettings = async () => {
   googleForm.client_id = String(data?.client_id || '')
 }
 
+const saveNewAPIAuthSettings = async () => {
+  const payload: Record<string, unknown> = {
+    enabled: newapiForm.enabled,
+    issuer: newapiForm.issuer.trim(),
+    storefront_origin: newapiForm.storefront_origin.trim(),
+    client_id: newapiForm.client_id.trim(),
+  }
+  if (newapiForm.client_secret.trim() !== '') {
+    payload.client_secret = newapiForm.client_secret.trim()
+  }
+  const res = await adminAPI.updateNewAPIAuthSettings(payload)
+  const data = res.data?.data as Record<string, unknown> | undefined
+  newapiForm.enabled = !!data?.enabled
+  newapiForm.issuer = String(data?.issuer || '')
+  newapiForm.storefront_origin = String(data?.storefront_origin || '')
+  newapiForm.client_id = String(data?.client_id || '')
+  newapiForm.client_secret = ''
+  newapiForm.has_client_secret = !!data?.has_client_secret
+}
+
 const saveDashboardSettings = async () => {
   const normalized = {
     accounting: {
@@ -803,6 +849,8 @@ const saveSettings = async () => {
       await saveTelegramAuthSettings()
     } else if (currentTab.value === 'google') {
       await saveGoogleAuthSettings()
+    } else if (currentTab.value === 'newapi') {
+      await saveNewAPIAuthSettings()
     } else if (currentTab.value === 'dashboard') {
       await saveDashboardSettings()
     } else {
@@ -1557,6 +1605,52 @@ onMounted(() => {
               <p>{{ t('admin.settings.google.credentialHint') }}</p>
               <p class="mt-1">{{ t('admin.settings.google.originHint') }}</p>
               <p class="mt-1">{{ t('admin.settings.google.redirectHint') }}</p>
+            </div>
+          </div>
+        </div>
+      </TabsContent>
+
+      <TabsContent value="newapi" :forceMount="true" v-show="currentTab === 'newapi'" class="space-y-6 mt-0">
+        <div class="rounded-xl border border-border bg-card">
+          <div class="border-b border-border bg-muted/40 px-6 py-4">
+            <h2 class="text-lg font-semibold">{{ t('admin.settings.newapi.title') }}</h2>
+            <p class="mt-1 text-xs text-muted-foreground">{{ t('admin.settings.newapi.subtitle') }}</p>
+          </div>
+
+          <div class="space-y-6 p-6">
+            <div class="flex flex-col gap-3 rounded-lg border border-border bg-muted/20 px-4 py-3 sm:flex-row sm:items-center">
+              <Switch id="newapi-auth-enabled" v-model="newapiForm.enabled" />
+              <Label for="newapi-auth-enabled" class="text-sm font-medium">{{ t('admin.settings.newapi.enabled') }}</Label>
+            </div>
+
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div class="space-y-2">
+                <label class="text-xs font-medium text-muted-foreground">{{ t('admin.settings.newapi.issuer') }}</label>
+                <Input v-model="newapiForm.issuer" :placeholder="t('admin.settings.newapi.issuerPlaceholder')" />
+                <p class="text-xs text-muted-foreground">{{ t('admin.settings.newapi.issuerHint') }}</p>
+              </div>
+              <div class="space-y-2">
+                <label class="text-xs font-medium text-muted-foreground">{{ t('admin.settings.newapi.storefrontOrigin') }}</label>
+                <Input v-model="newapiForm.storefront_origin" :placeholder="t('admin.settings.newapi.storefrontOriginPlaceholder')" />
+                <p class="text-xs text-muted-foreground">{{ t('admin.settings.newapi.storefrontOriginHint') }}</p>
+              </div>
+              <div class="space-y-2">
+                <label class="text-xs font-medium text-muted-foreground">{{ t('admin.settings.newapi.clientID') }}</label>
+                <Input v-model="newapiForm.client_id" :placeholder="t('admin.settings.newapi.clientIDPlaceholder')" />
+                <p class="text-xs text-muted-foreground">{{ t('admin.settings.newapi.clientIDHint') }}</p>
+              </div>
+              <div class="space-y-2">
+                <label class="text-xs font-medium text-muted-foreground">{{ t('admin.settings.newapi.clientSecret') }}</label>
+                <Input v-model="newapiForm.client_secret" type="password" :placeholder="t('admin.settings.newapi.clientSecretPlaceholder')" />
+                <p class="text-xs text-muted-foreground">
+                  {{ newapiForm.has_client_secret ? t('admin.settings.newapi.clientSecretHintKeep') : t('admin.settings.newapi.clientSecretHintEmpty') }}
+                </p>
+              </div>
+              <div class="space-y-2 md:col-span-2">
+                <label class="text-xs font-medium text-muted-foreground">{{ t('admin.settings.newapi.callbackURI') }}</label>
+                <Input :model-value="newAPICallbackURI" readonly />
+                <p class="text-xs text-muted-foreground">{{ t('admin.settings.newapi.callbackURIHint') }}</p>
+              </div>
             </div>
           </div>
         </div>

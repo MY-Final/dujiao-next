@@ -2,6 +2,7 @@ package userauthwiring
 
 import (
 	"github.com/dujiao-next/internal/app/container"
+	"github.com/dujiao-next/internal/config"
 	captchahttp "github.com/dujiao-next/internal/modules/captcha/transport/http"
 	newapihttp "github.com/dujiao-next/internal/modules/identity/newapiauth/transport/http"
 	userauthtransport "github.com/dujiao-next/internal/modules/identity/userauth/transport/http"
@@ -28,13 +29,18 @@ func New(c *container.Container) Handlers {
 	login := userLoginTransportAdapter{auth: c.UserAuthService, settings: c.SettingService}
 	recorder := userLoginRecorderAdapter{logs: c.UserLoginLogService}
 	captcha := captchahttp.NewVerifier(c.CaptchaService)
-	origin := ""
-	if c.Config != nil && c.Config.NewAPIAuth.Valid() {
-		origin = c.Config.NewAPIAuth.StorefrontOrigin
+	configSource := func() config.NewAPIAuthConfig {
+		if c.NewAPIAuthRuntime != nil {
+			return c.NewAPIAuthRuntime.Config()
+		}
+		if c.Config != nil {
+			return c.Config.NewAPIAuth
+		}
+		return config.NewAPIAuthConfig{}
 	}
 
 	return Handlers{
-		NewAPI: newapihttp.NewHandler(newAPIAdapter{auth: c.UserAuthService}, recorder, origin),
+		NewAPI: newapihttp.NewHandler(newAPIAdapter{auth: c.UserAuthService}, recorder, configSource),
 		Profile: userauthtransport.NewUserProfileHandler(
 			userProfileTransportAdapter{service: c.UserAuthService},
 		),

@@ -46,6 +46,7 @@ import (
 	externalidentitycontract "github.com/dujiao-next/internal/modules/identity/externalidentity/contract"
 	googleauthapp "github.com/dujiao-next/internal/modules/identity/googleauth/application"
 	invitecodeapp "github.com/dujiao-next/internal/modules/identity/invitecode/application"
+	newapiauthapp "github.com/dujiao-next/internal/modules/identity/newapiauth/application"
 	telegramauthapp "github.com/dujiao-next/internal/modules/identity/telegramauth/application"
 	usercontract "github.com/dujiao-next/internal/modules/identity/user/contract"
 	userauthapp "github.com/dujiao-next/internal/modules/identity/userauth/application"
@@ -144,6 +145,7 @@ type Container struct {
 	InviteCodeService             *invitecodeapp.Service
 	TelegramAuthService           *telegramauthapp.Service
 	GoogleAuthService             *googleauthapp.Service
+	NewAPIAuthRuntime             *newapiauthapp.ConfigStore
 	EmailSender                   *notificationsmtp.Service
 	EmailBrandResolver            mailbrand.Resolver
 	CaptchaService                *captchaapp.Service

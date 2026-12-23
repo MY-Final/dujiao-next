@@ -28,6 +28,11 @@ func RegisterAdminGoogleAuthRoutes(admin gin.IRoutes, handler *GoogleAuthHandler
 	admin.PUT("/settings/google-auth", handler.UpdateGoogleAuth)
 }
 
+func RegisterAdminNewAPIAuthRoutes(admin gin.IRoutes, handler *NewAPIAuthHandler) {
+	admin.GET("/settings/newapi-auth", handler.GetNewAPIAuth)
+	admin.PUT("/settings/newapi-auth", handler.UpdateNewAPIAuth)
+}
+
 func RegisterAdminAffiliateRoutes(admin gin.IRoutes, handler *AffiliateHandler) {
 	admin.GET("/settings/affiliate", handler.GetAffiliate)
 	admin.PUT("/settings/affiliate", handler.UpdateAffiliate)

@@ -30,3 +30,28 @@ func (a settingsGoogleAuthAdapter) ApplyRuntime(setting settingssecurity.GoogleA
 		a.googleAuth.SetConfig(runtimeCfg)
 	}
 }
+
+type newAPIAuthRuntime interface {
+	SetConfig(config.NewAPIAuthConfig)
+}
+
+type settingsNewAPIAuthAdapter struct {
+	settings   *settingsapp.Service
+	cfg        *config.Config
+	newAPIAuth newAPIAuthRuntime
+}
+
+func (a settingsNewAPIAuthAdapter) GetNewAPIAuthSetting() (settingssecurity.NewAPIAuthSetting, error) {
+	return a.settings.GetNewAPIAuthSetting(a.cfg.NewAPIAuth)
+}
+
+func (a settingsNewAPIAuthAdapter) PatchNewAPIAuthSetting(patch settingssecurity.NewAPIAuthSettingPatch) (settingssecurity.NewAPIAuthSetting, error) {
+	return a.settings.PatchNewAPIAuthSetting(a.cfg.NewAPIAuth, patch)
+}
+
+func (a settingsNewAPIAuthAdapter) ApplyRuntime(setting settingssecurity.NewAPIAuthSetting) {
+	runtimeCfg := settingssecurity.NewAPIAuthSettingToConfig(setting)
+	if a.newAPIAuth != nil {
+		a.newAPIAuth.SetConfig(runtimeCfg)
+	}
+}

@@ -29,3 +29,9 @@ func NewGoogleAuthHandler(c *container.Container, cfg *config.Config) *settingst
 		settings: c.SettingService, cfg: cfg, googleAuth: c.GoogleAuthService,
 	})
 }
+
+func NewNewAPIAuthHandler(c *container.Container, cfg *config.Config) *settingstransport.NewAPIAuthHandler {
+	return settingstransport.NewNewAPIAuthHandler(settingsNewAPIAuthAdapter{
+		settings: c.SettingService, cfg: cfg, newAPIAuth: c.NewAPIAuthRuntime,
+	})
+}

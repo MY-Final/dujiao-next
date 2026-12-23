@@ -70,3 +70,64 @@ func TestPatchGoogleAuthSettingCanClearClientIDOnlyWhenDisabled(t *testing.T) {
 		t.Fatalf("unexpected disabled setting: %#v", setting)
 	}
 }
+
+func TestNewAPIAuthSettingNormalizeValidateAndMask(t *testing.T) {
+	setting := settingssecurity.NormalizeNewAPIAuthSetting(settingssecurity.NewAPIAuthSetting{
+		Enabled:          true,
+		Issuer:           " https://id.example.com ",
+		StorefrontOrigin: " https://shop.example.com ",
+		ClientID:         " dujiao ",
+		ClientSecret:     " 0123456789abcdef0123456789abcdef ",
+	})
+	if err := settingssecurity.ValidateNewAPIAuthSetting(setting); err != nil {
+		t.Fatalf("valid setting rejected: %v", err)
+	}
+	if err := settingssecurity.ValidateNewAPIAuthSetting(settingssecurity.NewAPIAuthSetting{
+		Enabled:          true,
+		Issuer:           "http://id.example.com",
+		StorefrontOrigin: "https://shop.example.com",
+		ClientID:         "dujiao",
+		ClientSecret:     "0123456789abcdef0123456789abcdef",
+	}); !errors.Is(err, settingssecurity.ErrNewAPIAuthConfigInvalid) {
+		t.Fatalf("non-local http issuer error = %v", err)
+	}
+	masked := settingssecurity.MaskNewAPIAuthSettingForAdmin(setting)
+	if masked["client_secret"] != "" || masked["has_client_secret"] != true {
+		t.Fatalf("masked setting = %#v", masked)
+	}
+}
+
+func TestPatchNewAPIAuthSettingKeepsSecretWhenOmitted(t *testing.T) {
+	repo := newMockSettingRepo()
+	svc := NewService(repo)
+	defaultCfg := config.NewAPIAuthConfig{
+		Enabled:          true,
+		Issuer:           "https://id.example.com",
+		StorefrontOrigin: "https://shop.example.com",
+		ClientID:         "dujiao",
+		ClientSecret:     "0123456789abcdef0123456789abcdef",
+	}
+	enabled := false
+	setting, err := svc.PatchNewAPIAuthSetting(defaultCfg, settingssecurity.NewAPIAuthSettingPatch{Enabled: &enabled})
+	if err != nil {
+		t.Fatalf("disable setting: %v", err)
+	}
+	if setting.Enabled {
+		t.Fatalf("unexpected setting: %#v", setting)
+	}
+	clientID := " new-client "
+	setting, err = svc.PatchNewAPIAuthSetting(defaultCfg, settingssecurity.NewAPIAuthSettingPatch{
+		Enabled:  &enabled,
+		ClientID: &clientID,
+	})
+	if err != nil {
+		t.Fatalf("patch client id: %v", err)
+	}
+	if setting.ClientID != "new-client" || setting.ClientSecret != defaultCfg.ClientSecret {
+		t.Fatalf("unexpected setting: %#v", setting)
+	}
+	saved := repo.store[constants.SettingKeyNewAPIAuthConfig]
+	if saved["client_secret"] != defaultCfg.ClientSecret {
+		t.Fatalf("saved setting = %#v", saved)
+	}
+}

@@ -27,15 +27,15 @@ func (s *Service) StartNewAPI(ctx context.Context, userID uint, password string)
 		}
 		version = user.TokenVersion
 	}
-	return newapiauth.Start(ctx, s.cfg.NewAPIAuth, userID, version)
+	return newapiauth.Start(ctx, s.newAPIAuthConfig(), userID, version)
 }
 
 func (s *Service) CompleteNewAPI(ctx context.Context, state, code string) (string, bool, error) {
-	return newapiauth.Complete(ctx, s.cfg.NewAPIAuth, state, code)
+	return newapiauth.Complete(ctx, s.newAPIAuthConfig(), state, code)
 }
 
 func (s *Service) ExchangeNewAPI(ctx context.Context, handle string, userID uint) (*UserLoginResult, error) {
-	handoff, err := newapiauth.Exchange(ctx, s.cfg.NewAPIAuth, handle, userID)
+	handoff, err := newapiauth.Exchange(ctx, s.newAPIAuthConfig(), handle, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -61,7 +61,8 @@ func (p NewAPIIdentity) binding(userID uint) *externalidentitydomain.Identity {
 }
 
 func (s *Service) loginNewAPI(ctx context.Context, p NewAPIIdentity, invite string) (*UserLoginResult, error) {
-	if !s.cfg.NewAPIAuth.Valid() || p.Issuer != s.cfg.NewAPIAuth.Issuer || p.Subject == "" {
+	cfg := s.newAPIAuthConfig()
+	if !cfg.Valid() || p.Issuer != cfg.Issuer || p.Subject == "" {
 		return nil, newapiauth.ErrNewAPIFlow
 	}
 	const provider = constants.UserOAuthProviderNewAPI

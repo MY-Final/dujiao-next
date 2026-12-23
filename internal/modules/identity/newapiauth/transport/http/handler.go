@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/dujiao-next/internal/config"
 	"github.com/dujiao-next/internal/constants"
 	authhttp "github.com/dujiao-next/internal/modules/identity/userauth/transport/http"
 	userpresenter "github.com/dujiao-next/internal/modules/identity/userauth/transport/presenter"
@@ -27,15 +28,24 @@ type NewAPIService interface {
 }
 
 type NewAPIHandler struct {
-	service  NewAPIService
-	recorder authhttp.LoginRecorder
-	origin   string
-	host     string
+	service      NewAPIService
+	recorder     authhttp.LoginRecorder
+	configSource func() config.NewAPIAuthConfig
 }
 
-func NewHandler(s NewAPIService, recorder authhttp.LoginRecorder, origin string) *NewAPIHandler {
-	_, host, _ := strings.Cut(origin, "://")
-	return &NewAPIHandler{service: s, recorder: recorder, origin: origin, host: host}
+func NewHandler(s NewAPIService, recorder authhttp.LoginRecorder, configSource func() config.NewAPIAuthConfig) *NewAPIHandler {
+	return &NewAPIHandler{service: s, recorder: recorder, configSource: configSource}
+}
+
+func (h *NewAPIHandler) origin() string {
+	if h.configSource == nil {
+		return ""
+	}
+	cfg := h.configSource()
+	if !cfg.Valid() {
+		return ""
+	}
+	return cfg.StorefrontOrigin
 }
 
 func RegisterRoutes(auth, user gin.IRoutes, h *NewAPIHandler, limit, bindLimit gin.HandlerFunc) {
@@ -52,21 +62,24 @@ func (h *NewAPIHandler) guard(c *gin.Context) {
 	c.Header("Cache-Control", "no-store")
 	c.Header("Referrer-Policy", "no-referrer")
 	tenant, ok := reseller.TenantFromContext(c.Request.Context())
-	validSite := ok && tenant.IsMain && tenant.ResellerID == nil && !tenant.Unavailable && h.host != "" && strings.EqualFold(c.Request.Host, h.host)
-	if !validSite || (c.Request.Method == http.MethodPost && (c.GetHeader("Origin") != h.origin || c.ContentType() != "application/json")) {
+	origin := h.origin()
+	_, host, _ := strings.Cut(origin, "://")
+	validSite := ok && tenant.IsMain && tenant.ResellerID == nil && !tenant.Unavailable && host != "" && strings.EqualFold(c.Request.Host, host)
+	if !validSite || (c.Request.Method == http.MethodPost && (c.GetHeader("Origin") != origin || c.ContentType() != "application/json")) {
 		c.AbortWithStatus(http.StatusForbidden)
 	}
 }
 
 func (h *NewAPIHandler) cookieName(name string) string {
-	if strings.HasPrefix(h.origin, "https://") {
-		return "__Host-dj_newapi_" + name
+	cookieName := "dj_newapi_" + name
+	if strings.HasPrefix(h.origin(), "https://") {
+		return "__Host-" + cookieName
 	}
-	return "dj_newapi_" + name
+	return cookieName
 }
 
 func (h *NewAPIHandler) cookie(c *gin.Context, name, value string, ttl int) {
-	http.SetCookie(c.Writer, &http.Cookie{Name: h.cookieName(name), Path: "/", Value: value, MaxAge: ttl, Secure: strings.HasPrefix(h.origin, "https://"), HttpOnly: true, SameSite: http.SameSiteLaxMode})
+	http.SetCookie(c.Writer, &http.Cookie{Name: h.cookieName(name), Path: "/", Value: value, MaxAge: ttl, Secure: strings.HasPrefix(h.origin(), "https://"), HttpOnly: true, SameSite: http.SameSiteLaxMode})
 }
 
 func (h *NewAPIHandler) start(c *gin.Context) { h.begin(c, 0, "") }

@@ -16,6 +16,7 @@ import (
 	googleauthapp "github.com/dujiao-next/internal/modules/identity/googleauth/application"
 	invitecodeapp "github.com/dujiao-next/internal/modules/identity/invitecode/application"
 	invitecodestore "github.com/dujiao-next/internal/modules/identity/invitecode/infrastructure/gormstore"
+	newapiauthapp "github.com/dujiao-next/internal/modules/identity/newapiauth/application"
 	telegramauthapp "github.com/dujiao-next/internal/modules/identity/telegramauth/application"
 	userauthapp "github.com/dujiao-next/internal/modules/identity/userauth/application"
 	userauthcachestore "github.com/dujiao-next/internal/modules/identity/userauth/infrastructure/cachestore"
@@ -100,6 +101,19 @@ func (c *Container) loadRuntimeSettings() {
 	} else {
 		c.Config.GoogleAuth = settingssecurity.GoogleAuthSettingToConfig(googleAuthSetting)
 	}
+
+	newAPIAuthSetting, err := c.SettingService.GetNewAPIAuthSetting(c.Config.NewAPIAuth)
+	if err != nil {
+		c.Config.NewAPIAuth.Enabled = false
+		logger.Warnw(
+			"provider_load_newapi_auth_setting_failed",
+			"error", err,
+			"fail_closed", true,
+		)
+	} else {
+		c.Config.NewAPIAuth = settingssecurity.NewAPIAuthSettingToConfig(newAPIAuthSetting)
+	}
+	c.NewAPIAuthRuntime = newapiauthapp.NewConfigStore(c.Config.NewAPIAuth)
 }
 
 // initIdentityAndCatalogServices 装配身份认证、上传、推广与商品读取能力。
@@ -113,6 +127,7 @@ func (c *Container) initIdentityAndCatalogServices() {
 	c.GoogleAuthService = googleauthapp.NewService(c.Config.GoogleAuth)
 	c.UserAuthService = userauthapp.NewService(c.Config, c.UserStore, c.ExternalIdentityStore, c.EmailVerificationStore, c.SettingService, c.EmailSender, c.TelegramAuthService)
 	c.UserAuthService.SetGoogleAuthService(c.GoogleAuthService)
+	c.UserAuthService.SetNewAPIConfigSource(c.NewAPIAuthRuntime)
 	c.UserAuthService.SetGoogleRedirectStore(userauthcachestore.NewGoogleRedirectStore())
 	c.UserAuthService.SetAuthUnitOfWork(userauthgormstore.New(gormdb.DB))
 	c.UserAuthService.SetEmailBrandResolver(c.EmailBrandResolver)

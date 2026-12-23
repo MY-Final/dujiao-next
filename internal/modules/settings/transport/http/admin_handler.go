@@ -68,6 +68,7 @@ var dedicatedSettingEndpoints = map[string]string{
 	constants.SettingKeyCaptchaConfig:            "/admin/settings/captcha",
 	constants.SettingKeyTelegramAuthConfig:       "/admin/settings/telegram-auth",
 	constants.SettingKeyGoogleAuthConfig:         "/admin/settings/google-auth",
+	constants.SettingKeyNewAPIAuthConfig:         "/admin/settings/newapi-auth",
 	constants.SettingKeyAffiliateConfig:          "/admin/settings/affiliate",
 	constants.SettingKeyOrderEmailTemplateConfig: "/admin/settings/order-email-template",
 	constants.SettingKeyTelegramBotConfig:        "/admin/settings/telegram-bot",

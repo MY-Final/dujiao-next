@@ -117,3 +117,57 @@ func TestSettingsGoogleAuthAdapterKeepsStartupFallbackImmutable(t *testing.T) {
 		t.Fatalf("runtime config = %#v", got)
 	}
 }
+
+type newAPIAuthRuntimeStub struct {
+	mu  sync.RWMutex
+	cfg config.NewAPIAuthConfig
+}
+
+func (s *newAPIAuthRuntimeStub) SetConfig(cfg config.NewAPIAuthConfig) {
+	s.mu.Lock()
+	s.cfg = cfg
+	s.mu.Unlock()
+}
+
+func (s *newAPIAuthRuntimeStub) Config() config.NewAPIAuthConfig {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.cfg
+}
+
+func TestSettingsNewAPIAuthAdapterAppliesRuntimeSetting(t *testing.T) {
+	cfg := &config.Config{NewAPIAuth: config.NewAPIAuthConfig{}}
+	store := &googleAuthSettingStore{store: make(map[string]jsonmap.JSON)}
+	runtime := &newAPIAuthRuntimeStub{}
+	adapter := settingsNewAPIAuthAdapter{
+		settings:   settingsapp.NewService(store),
+		cfg:        cfg,
+		newAPIAuth: runtime,
+	}
+	enabled := true
+	issuer := " https://id.example.com "
+	origin := " https://shop.example.com "
+	clientID := " dujiao "
+	secret := " 0123456789abcdef0123456789abcdef "
+	setting, err := adapter.PatchNewAPIAuthSetting(settingssecurity.NewAPIAuthSettingPatch{
+		Enabled:          &enabled,
+		Issuer:           &issuer,
+		StorefrontOrigin: &origin,
+		ClientID:         &clientID,
+		ClientSecret:     &secret,
+	})
+	if err != nil {
+		t.Fatalf("patch setting: %v", err)
+	}
+	adapter.ApplyRuntime(setting)
+	got := runtime.Config()
+	if !got.Valid() || got.Issuer != "https://id.example.com" || got.ClientID != "dujiao" {
+		t.Fatalf("runtime config = %#v", got)
+	}
+	if cfg.NewAPIAuth.Enabled {
+		t.Fatalf("startup fallback was mutated: %#v", cfg.NewAPIAuth)
+	}
+	if _, ok, err := store.GetByKey(constants.SettingKeyNewAPIAuthConfig); err != nil || !ok {
+		t.Fatalf("database setting missing: ok=%v err=%v", ok, err)
+	}
+}
