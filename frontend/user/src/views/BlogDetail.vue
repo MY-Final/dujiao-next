@@ -21,39 +21,39 @@
         </nav>
 
         <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <article class="theme-float min-w-0 overflow-hidden rounded-[28px] bg-card">
-            <div v-if="post.thumbnail" class="px-6 pt-6 md:px-10 md:pt-10">
+          <article class="theme-float min-w-0 overflow-hidden rounded-[24px] bg-card md:rounded-[28px]">
+            <div v-if="post.thumbnail" class="px-5 pt-5 md:px-8 md:pt-8">
               <img
                 :src="getImageUrl(post.thumbnail)"
                 :alt="getLocalizedText(post.title)"
-                class="max-h-80 w-full rounded-2xl object-cover"
+                class="max-h-72 w-full rounded-2xl object-cover"
               />
             </div>
 
-            <header class="px-6 pt-7 md:px-10 md:pt-9" :class="post.thumbnail && 'pt-6 md:pt-7'">
-              <div class="flex flex-wrap items-center gap-2.5 text-[13px] text-muted-foreground">
-                <Badge variant="secondary">
+            <header class="px-5 pt-5 md:px-8 md:pt-7" :class="post.thumbnail && 'pt-5 md:pt-6'">
+              <div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                <Badge variant="secondary" class="px-2 py-0.5 text-[11px]">
                   <Bell v-if="post.type === 'notice'" class="h-3 w-3" aria-hidden="true" />
                   <Newspaper v-else class="h-3 w-3" aria-hidden="true" />
                   {{ post.type === 'blog' ? t('nav.blog') : t('nav.notice') }}
                 </Badge>
                 <time class="tabular-nums">{{ formatDate(post.published_at) }}</time>
               </div>
-              <h1 class="post-title mt-4 text-[28px] font-bold tracking-[-0.02em] md:text-[36px]">{{ getLocalizedText(post.title) }}</h1>
-              <p v-if="post.summary" class="mt-4 max-w-2xl text-[16px] leading-relaxed text-muted-foreground md:text-[17px]">
+              <h1 class="post-title mt-3 text-[22px] font-bold tracking-[-0.02em] md:text-[26px]">{{ getLocalizedText(post.title) }}</h1>
+              <p v-if="post.summary" class="mt-2.5 max-w-2xl text-[13.5px] leading-relaxed text-muted-foreground">
                 {{ getLocalizedText(post.summary) }}
               </p>
             </header>
 
-            <div class="px-6 md:px-10">
+            <div class="px-5 md:px-8">
               <div
                 v-html="processHtmlForDisplay(getLocalizedText(post.content))"
-                class="prose max-w-none theme-prose mt-8 border-t pt-8 dark:prose-invert md:prose-lg"
+                class="article-rich-content theme-prose mt-5 max-w-none border-t pt-5"
               ></div>
 
-              <section v-if="relatedProducts?.length" class="mt-10 border-t pt-8">
-                <h2 class="text-[17px] font-bold">{{ t('blog.relatedProducts') }}</h2>
-                <div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <section v-if="relatedProducts?.length" class="mt-7 border-t pt-6">
+                <h2 class="text-[15px] font-bold">{{ t('blog.relatedProducts') }}</h2>
+                <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <router-link
                     v-for="rp in relatedProducts"
                     :key="rp.id"
@@ -73,7 +73,7 @@
               </section>
             </div>
 
-            <footer class="mt-10 border-t bg-secondary/40 px-6 py-5 md:px-10">
+            <footer class="mt-7 border-t bg-secondary/40 px-5 py-4 md:px-8">
               <router-link :to="backLink" class="theme-pill-link pl-2.5 pr-3.5">
                 <ChevronLeft class="h-3.5 w-3.5" aria-hidden="true" />{{ backText }}
               </router-link>
@@ -149,7 +149,78 @@ const {
 
 <style scoped>
 .post-title {
-  line-height: 1.2;
+  line-height: 1.35;
   text-wrap: balance;
+}
+
+.article-rich-content {
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--ui-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.article-rich-content :deep(h1),
+.article-rich-content :deep(h2) {
+  margin: 1.1em 0 0.45em;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--ui-text-primary);
+}
+
+.article-rich-content :deep(h1:first-child),
+.article-rich-content :deep(h2:first-child) {
+  margin-top: 0;
+}
+
+.article-rich-content :deep(h3),
+.article-rich-content :deep(h4) {
+  margin: 0.95em 0 0.4em;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ui-text-primary);
+}
+
+.article-rich-content :deep(p) {
+  margin: 0.5em 0;
+}
+
+.article-rich-content :deep(ul),
+.article-rich-content :deep(ol) {
+  margin: 0.55em 0;
+  padding-left: 1.25em;
+}
+
+.article-rich-content :deep(li) {
+  margin: 0.3em 0;
+}
+
+.article-rich-content :deep(li::marker) {
+  color: var(--ui-text-muted);
+}
+
+.article-rich-content :deep(strong) {
+  font-weight: 600;
+  color: var(--ui-text-primary);
+}
+
+.article-rich-content :deep(a) {
+  word-break: break-word;
+}
+
+.article-rich-content :deep(blockquote) {
+  margin: 0.75em 0;
+  padding: 0.65em 0.9em;
+}
+
+.article-rich-content :deep(img) {
+  margin: 0.75em 0;
+  border-radius: 12px;
+}
+
+.article-rich-content :deep(table) {
+  font-size: 12.5px;
 }
 </style>
