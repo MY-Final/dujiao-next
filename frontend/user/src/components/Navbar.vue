@@ -81,18 +81,18 @@
             <PopoverTrigger as-child>
               <button
                 type="button"
-                class="inline-flex h-10 items-center gap-2 rounded-full border border-border/60 bg-card/60 pl-1 pr-2.5 text-left transition-[color,border-color,background-color] hover:border-border hover:bg-secondary/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                class="inline-flex h-8 items-center gap-1.5 rounded-full border border-border/60 bg-card/60 pl-1 pr-2 text-left transition-[color,border-color,background-color] hover:border-border hover:bg-secondary/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 :aria-label="navUserName"
               >
-                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-primary via-indigo-500 to-violet-500 text-xs font-bold text-primary-foreground">
+                <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-gradient-to-br from-primary via-indigo-500 to-violet-500 text-[10px] font-bold text-primary-foreground">
                   {{ navUserInitial }}
                 </span>
-                <span class="max-w-28 truncate text-xs font-semibold text-foreground">{{ navUserName }}</span>
+                <span class="max-w-28 truncate text-xs font-medium text-foreground">{{ navUserName }}</span>
                 <span v-if="navUserLevel" class="hidden max-w-20 shrink-0 truncate rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary xl:inline">
                   {{ navUserLevel }}
                 </span>
                 <ChevronDown
-                  class="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-200"
+                  class="h-3 w-3 shrink-0 text-muted-foreground transition-transform duration-200"
                   :class="userMenuOpen && 'rotate-180'"
                   aria-hidden="true"
                 />
