@@ -2,7 +2,7 @@
   <div>
     <!-- 与商品卡同一套语言：色调托盘上浮原图；无图时用首字母占位 -->
     <div
-      class="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[22px] p-6 md:rounded-[28px] md:p-12"
+      class="relative flex aspect-[16/11] items-center justify-center overflow-hidden rounded-[22px] p-6 md:rounded-[28px] md:p-10"
       :class="shownImage
         ? 'bg-[hsl(var(--h)_58%_88%)] dark:bg-[hsl(var(--h)_32%_22%)]'
         : 'bg-[hsl(var(--h)_62%_94%)] dark:bg-[hsl(var(--h)_32%_17%)]'"
@@ -11,7 +11,7 @@
       @touchend.passive="onTouchEnd"
     >
       <Transition name="stage-image" mode="out-in">
-        <img v-if="shownImage" :key="shownImage" :src="currentImage" :alt="productTitle" @error="failedImage = currentImage" class="stage-tile relative max-h-full min-h-[55%] max-w-full rounded-2xl object-contain" />
+        <img v-if="shownImage" :key="shownImage" :src="currentImage" :alt="productTitle" @error="failedImage = currentImage" class="stage-tile relative max-h-[82%] min-h-[55%] max-w-[84%] rounded-2xl object-contain" />
         <span v-else class="select-none text-8xl font-black text-[hsl(var(--h)_55%_38%)] md:text-[160px] dark:text-[hsl(var(--h)_60%_76%)]" aria-hidden="true">
           {{ Array.from(productTitle.trim())[0] }}
         </span>

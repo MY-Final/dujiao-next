@@ -4,8 +4,8 @@
       <!-- Loading Skeleton -->
       <div v-if="loading" class="space-y-6" aria-hidden="true">
         <div class="h-5 w-48 rounded theme-skeleton"></div>
-        <div class="grid gap-5 lg:grid-cols-12 lg:gap-6">
-          <div class="aspect-[4/3] rounded-[28px] theme-skeleton lg:col-span-7"></div>
+        <div class="mx-auto grid max-w-[1060px] gap-5 lg:grid-cols-12 lg:gap-6">
+          <div class="aspect-[16/11] rounded-[28px] theme-skeleton lg:col-span-7"></div>
           <div class="theme-float space-y-5 rounded-[28px] bg-card p-6 md:p-8 lg:col-span-5">
             <div class="h-3 w-24 rounded theme-skeleton"></div>
             <div class="h-8 w-3/4 rounded theme-skeleton"></div>
@@ -28,7 +28,7 @@
         />
 
         <!-- 大屏：左列图片 + 详情，右列购买面板跟随滚动；小屏按 图片 → 购买 → 详情 顺序堆叠 -->
-        <div class="grid gap-5 lg:grid-cols-12 lg:gap-6">
+        <div class="mx-auto grid max-w-[1060px] gap-5 lg:grid-cols-12 lg:gap-6">
           <ProductStage
             class="lg:col-span-7"
             :images="images"
@@ -196,16 +196,16 @@
           </div>
 
           <div v-if="product.content || relatedPosts.length" class="min-w-0 space-y-5 lg:col-span-7 lg:space-y-6">
-            <section v-if="product.content" class="theme-float rounded-[22px] bg-card p-5 md:rounded-[28px] md:p-8">
-              <h2 class="mb-5 text-[19px] font-bold tracking-tight md:text-[22px]">{{ t('productDetail.details') }}</h2>
+            <section v-if="product.content" class="theme-float rounded-[22px] bg-card p-5 md:rounded-[28px] md:p-6">
+              <h2 class="mb-4 text-base font-bold tracking-tight md:text-[17px]">{{ t('productDetail.details') }}</h2>
               <div
                 v-html="processHtmlForDisplay(getLocalizedText(product.content))"
-                class="prose prose-gray max-w-none theme-prose dark:prose-invert"
+                class="product-rich-content theme-prose max-w-none"
               ></div>
             </section>
 
             <section v-if="relatedPosts.length">
-              <h2 class="mb-4 text-[19px] font-bold tracking-tight md:text-[22px]">{{ t('productDetail.relatedPosts') }}</h2>
+              <h2 class="mb-3 text-base font-bold tracking-tight md:text-[17px]">{{ t('productDetail.relatedPosts') }}</h2>
               <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <router-link
                   v-for="rp in relatedPosts"
@@ -398,5 +398,68 @@ onUnmounted(() => {
   .buy-panel {
     max-height: calc(100vh - 7.5rem);
   }
+}
+
+.product-rich-content {
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--ui-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.product-rich-content :deep(h1),
+.product-rich-content :deep(h2) {
+  margin: 1.15em 0 0.45em;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--ui-text-primary);
+}
+
+.product-rich-content :deep(h1:first-child),
+.product-rich-content :deep(h2:first-child) {
+  margin-top: 0;
+}
+
+.product-rich-content :deep(h3),
+.product-rich-content :deep(h4) {
+  margin: 1em 0 0.4em;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ui-text-primary);
+}
+
+.product-rich-content :deep(p) {
+  margin: 0.5em 0;
+}
+
+.product-rich-content :deep(ul),
+.product-rich-content :deep(ol) {
+  margin: 0.55em 0;
+  padding-left: 1.25em;
+}
+
+.product-rich-content :deep(li) {
+  margin: 0.28em 0;
+}
+
+.product-rich-content :deep(strong) {
+  font-weight: 600;
+  color: var(--ui-text-primary);
+}
+
+.product-rich-content :deep(img) {
+  margin: 0.75em 0;
+  border-radius: 12px;
+}
+
+.product-rich-content :deep(blockquote) {
+  margin: 0.75em 0;
+  padding: 0.65em 0.9em;
+}
+
+.product-rich-content :deep(a) {
+  word-break: break-word;
 }
 </style>
