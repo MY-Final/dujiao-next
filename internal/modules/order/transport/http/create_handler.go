@@ -62,6 +62,7 @@ type CreateOrderAndPayRequest struct {
 	CouponCode          string                  `json:"coupon_code"`
 	AffiliateCode       string                  `json:"affiliate_code"`
 	AffiliateVisitorKey string                  `json:"affiliate_visitor_key"`
+	Contact             string                  `json:"contact"`
 	ManualFormData      map[string]jsonmap.JSON `json:"manual_form_data"`
 	ChannelID           uint                    `json:"channel_id"`
 	UseBalance          bool                    `json:"use_balance"`
@@ -115,6 +116,7 @@ func (h *CreateHandler) CreateOrder(c *gin.Context) {
 		CouponCode:          req.CouponCode,
 		AffiliateCode:       req.AffiliateCode,
 		AffiliateVisitorKey: req.AffiliateVisitorKey,
+		Contact:             req.Contact,
 		ClientIP:            c.ClientIP(),
 		ManualFormData:      req.ManualFormData,
 	})
@@ -180,6 +182,7 @@ func (h *CreateHandler) CreateOrderAndPay(c *gin.Context) {
 		CouponCode:          req.CouponCode,
 		AffiliateCode:       req.AffiliateCode,
 		AffiliateVisitorKey: req.AffiliateVisitorKey,
+		Contact:             req.Contact,
 		ClientIP:            c.ClientIP(),
 		ManualFormData:      req.ManualFormData,
 	})

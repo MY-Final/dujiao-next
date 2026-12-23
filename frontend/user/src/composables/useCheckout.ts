@@ -285,6 +285,18 @@ export function useCheckout() {
   const checkoutMode = ref<'guest' | 'member'>('guest')
   const guestEmail = ref('')
   const guestPassword = ref('')
+  const contact = ref('')
+  const contactInvalid = computed(() => userAuthStore.isAuthenticated && contact.value.trim().length > 120)
+  watch(
+    () => userAuthStore.user?.email,
+    (email) => {
+      const normalized = String(email || '').trim()
+      if (!contact.value && normalized && !normalized.endsWith('@login.local')) {
+        contact.value = normalized
+      }
+    },
+    { immediate: true },
+  )
   const GUEST_PASSWORD_MIN_LENGTH = 6
   const guestPasswordValid = computed(() => guestPassword.value.trim().length >= GUEST_PASSWORD_MIN_LENGTH)
   const guestCaptchaPayload = ref<CaptchaPayload>({})
@@ -598,7 +610,7 @@ export function useCheckout() {
     if (walletOnlyPayment.value && expectedOnlinePayCents.value > 0) return false
     if (!walletOnlyPayment.value && requiresOnlineChannel.value && !selectedChannelId.value) return false
     if (requiresOnlineChannel.value && selectedChannelAmountHint.value) return false
-    if (userAuthStore.isAuthenticated) return true
+    if (userAuthStore.isAuthenticated) return contact.value.trim().length > 0 && !contactInvalid.value
     if (checkoutMode.value !== 'guest') return false
     if (!guestEmail.value.trim() || !guestPassword.value.trim() || !guestEmailValid.value || !guestPasswordValid.value) return false
     if (!guestCaptchaEnabled.value) return true
@@ -628,7 +640,11 @@ export function useCheckout() {
     if (walletOnlyPayment.value && expectedOnlinePayCents.value > 0) return t('payment.walletInsufficientHint')
     if (!walletOnlyPayment.value && requiresOnlineChannel.value && !selectedChannelId.value) return t('checkout.errors.selectPayment')
     if (requiresOnlineChannel.value && selectedChannelAmountHint.value) return selectedChannelAmountHint.value
-    if (userAuthStore.isAuthenticated) return ''
+    if (userAuthStore.isAuthenticated) {
+      if (!contact.value.trim()) return t('checkout.errors.contactRequired')
+      if (contactInvalid.value) return t('checkout.errors.contactTooLong')
+      return ''
+    }
     if (checkoutMode.value !== 'guest') return t('checkout.errors.loginOrGuest')
     if (!guestEmail.value.trim() || !guestPassword.value.trim()) return t('checkout.errors.missingGuest')
     if (!guestEmailValid.value) return t('error.email_invalid')
@@ -672,6 +688,7 @@ export function useCheckout() {
     coupon_code: normalizedCouponCode.value || undefined,
     affiliate_code: getAffiliateCode() || undefined,
     affiliate_visitor_key: getAffiliateVisitorKey() || undefined,
+    contact: userAuthStore.isAuthenticated ? contact.value.trim() : undefined,
     items: buildItemsPayload(),
     manual_form_data: buildManualFormDataPayload(),
   })
@@ -1141,6 +1158,7 @@ export function useCheckout() {
     checkoutMode,
     guestEmail,
     guestPassword,
+    contact,
     guestEmailValid,
     guestCaptchaEnabled,
     captchaProvider,

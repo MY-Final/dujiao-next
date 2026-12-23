@@ -67,6 +67,9 @@
                 <div class="mt-1.5 text-xs text-muted-foreground">
                   {{ t('orderDetail.createdAtLabel') }}：{{ formatDate(order.created_at) }}
                 </div>
+                <div v-if="order.contact" class="mt-1 text-xs text-muted-foreground">
+                  {{ t('orderDetail.contactLabel') }}：{{ order.contact }}
+                </div>
               </div>
               <div class="flex flex-col items-start gap-2 sm:items-end">
                 <div class="flex flex-wrap items-center gap-2">

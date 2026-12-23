@@ -1052,6 +1052,7 @@
       },
       "userLabel": "Пользователь",
       "guestLabel": "Гость",
+      "contactLabel": "Контактные данные",
       "update": "Обновить",
       "view": "Просмотр",
       "markCompleted": "Завершить",

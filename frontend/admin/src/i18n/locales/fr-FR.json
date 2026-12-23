@@ -1052,6 +1052,7 @@
       },
       "userLabel": "Utilisateur",
       "guestLabel": "Invité",
+      "contactLabel": "Contact",
       "update": "Mettre à jour",
       "view": "Voir",
       "markCompleted": "Terminer",

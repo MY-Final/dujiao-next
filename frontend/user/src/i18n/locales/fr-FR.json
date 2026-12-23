@@ -1286,8 +1286,13 @@
       "loginOrGuest": "Veuillez vous connecter ou utiliser l'achat invité",
       "submitFailed": "Échec de l'envoi, veuillez réessayer",
       "manualFormInvalid": "Veuillez compléter les informations requises avant de soumettre",
-      "selectPayment": "Veuillez sélectionner un mode de paiement"
-    }
+      "selectPayment": "Veuillez sélectionner un mode de paiement",
+      "contactRequired": "Veuillez renseigner vos coordonnées",
+      "contactTooLong": "Les coordonnées ne peuvent pas dépasser 120 caractères"
+    },
+    "contactTitle": "Coordonnées",
+    "contactHint": "Utilisé pour les informations de livraison et les notifications de commande. Indiquez un e-mail ou un numéro de téléphone.",
+    "contactPlaceholder": "E-mail ou numéro de téléphone"
   },
   "payment": {
     "title": "Paiement",
@@ -1772,7 +1777,8 @@
     "fulfillmentDownload": "Télécharger",
     "fulfillmentTotalLines": "{count} éléments au total",
     "fulfillmentDownloading": "Téléchargement...",
-    "fulfillmentTruncatedHint": "Affichage des 100 premiers éléments uniquement. Veuillez télécharger pour obtenir le contenu complet."
+    "fulfillmentTruncatedHint": "Affichage des 100 premiers éléments uniquement. Veuillez télécharger pour obtenir le contenu complet.",
+    "contactLabel": "Contact"
   },
   "guestOrders": {
     "title": "Suivi des commandes invité",

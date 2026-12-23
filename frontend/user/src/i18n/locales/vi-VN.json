@@ -1286,8 +1286,13 @@
       "loginOrGuest": "Vui lòng đăng nhập hoặc thanh toán với tư cách khách",
       "submitFailed": "Gửi thất bại, vui lòng thử lại",
       "manualFormInvalid": "Vui lòng hoàn thành thông tin bắt buộc trước khi gửi",
-      "selectPayment": "Vui lòng chọn phương thức thanh toán"
-    }
+      "selectPayment": "Vui lòng chọn phương thức thanh toán",
+      "contactRequired": "Vui lòng nhập thông tin liên hệ",
+      "contactTooLong": "Thông tin liên hệ không được vượt quá 120 ký tự"
+    },
+    "contactTitle": "Thông tin liên hệ",
+    "contactHint": "Dùng để nhận thông tin giao hàng và thông báo đơn hàng. Vui lòng nhập email hoặc số điện thoại.",
+    "contactPlaceholder": "Email hoặc số điện thoại"
   },
   "payment": {
     "title": "Thanh toán",
@@ -1772,7 +1777,8 @@
     "fulfillmentDownload": "Tải xuống",
     "fulfillmentTotalLines": "Tổng cộng {count} mục",
     "fulfillmentDownloading": "Đang tải xuống...",
-    "fulfillmentTruncatedHint": "Chỉ hiển thị 100 mục đầu tiên. Vui lòng tải xuống để xem toàn bộ nội dung."
+    "fulfillmentTruncatedHint": "Chỉ hiển thị 100 mục đầu tiên. Vui lòng tải xuống để xem toàn bộ nội dung.",
+    "contactLabel": "Thông tin liên hệ"
   },
   "guestOrders": {
     "title": "Tra cứu đơn khách",

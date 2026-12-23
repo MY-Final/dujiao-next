@@ -682,6 +682,10 @@ watch(
                   </span>
                   <span v-else class="break-all">{{ t('admin.orders.guestLabel') }}: {{ selectedOrder.guest_email || '-' }}</span>
                 </div>
+                <div v-if="selectedOrder.contact" class="mt-1 flex flex-wrap items-center gap-1.5">
+                  <span class="text-muted-foreground">{{ t('admin.orders.contactLabel') }}:</span>
+                  <span class="break-all">{{ selectedOrder.contact }}</span>
+                </div>
               </CardContent>
             </Card>
             <Card class="min-w-0 rounded-lg border-border bg-background shadow-none">

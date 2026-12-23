@@ -161,6 +161,7 @@ export interface AdminOrder {
   user_id: number
   guest_email?: string
   guest_locale?: string
+  contact?: string
   status: string
   currency: string
   original_amount: number

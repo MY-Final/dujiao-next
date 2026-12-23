@@ -1286,8 +1286,13 @@
       "loginOrGuest": "Please login or use guest checkout",
       "submitFailed": "Submit failed, please try again",
       "manualFormInvalid": "Please complete required information before submitting",
-      "selectPayment": "Please select a payment method"
-    }
+      "selectPayment": "Please select a payment method",
+      "contactRequired": "Please enter contact information",
+      "contactTooLong": "Contact information cannot exceed 120 characters"
+    },
+    "contactTitle": "Contact Information",
+    "contactHint": "Used for delivery updates and order notifications. Enter an email address or phone number.",
+    "contactPlaceholder": "Email or phone number"
   },
   "payment": {
     "title": "Payment",
@@ -1772,7 +1777,8 @@
     "fulfillmentDownload": "Download",
     "fulfillmentTotalLines": "{count} items in total",
     "fulfillmentDownloading": "Downloading...",
-    "fulfillmentTruncatedHint": "Showing first 100 items only. Please download for full content."
+    "fulfillmentTruncatedHint": "Showing first 100 items only. Please download for full content.",
+    "contactLabel": "Contact"
   },
   "guestOrders": {
     "title": "Guest Order Lookup",

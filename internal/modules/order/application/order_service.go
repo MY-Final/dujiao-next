@@ -146,6 +146,7 @@ type CreateOrderInput struct {
 	CouponCode          string
 	AffiliateCode       string
 	AffiliateVisitorKey string
+	Contact             string
 	ClientIP            string
 	ManualFormData      map[string]jsonmap.JSON
 	SkipRiskControl     bool // 完全跳过风控（下游订单）
@@ -237,6 +238,7 @@ func (s *OrderService) CreateOrder(input CreateOrderInput) (*orderdomain.Order, 
 		CouponCode:          input.CouponCode,
 		AffiliateCode:       input.AffiliateCode,
 		AffiliateVisitorKey: input.AffiliateVisitorKey,
+		Contact:             input.Contact,
 		ClientIP:            input.ClientIP,
 		ManualFormData:      input.ManualFormData,
 		SkipRiskControl:     input.SkipRiskControl,
@@ -281,6 +283,7 @@ type orderCreateParams struct {
 	CouponCode               string
 	AffiliateCode            string
 	AffiliateVisitorKey      string
+	Contact                  string
 	ClientIP                 string
 	RiskIP                   string
 	RiskPaymentExpireMinutes int
@@ -508,6 +511,7 @@ func (s *OrderService) createOrder(input orderCreateParams) (*orderdomain.Order,
 		OrderNo:                 generateOrderNo(),
 		UserID:                  input.UserID,
 		GuestEmail:              input.GuestEmail,
+		Contact:                 strings.TrimSpace(input.Contact),
 		GuestPassword:           input.GuestPassword,
 		GuestLocale:             input.GuestLocale,
 		Status:                  constants.OrderStatusPendingPayment,
@@ -566,6 +570,7 @@ func (s *OrderService) createOrder(input orderCreateParams) (*orderdomain.Order,
 				ParentID:                &order.ID,
 				UserID:                  order.UserID,
 				GuestEmail:              order.GuestEmail,
+				Contact:                 order.Contact,
 				GuestPassword:           input.GuestPassword,
 				GuestLocale:             order.GuestLocale,
 				Status:                  constants.OrderStatusPendingPayment,

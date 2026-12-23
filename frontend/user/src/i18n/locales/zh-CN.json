@@ -1234,8 +1234,13 @@
       "loginOrGuest": "请先登录或使用游客购买",
       "submitFailed": "提交失败，请稍后重试",
       "manualFormInvalid": "请完善交付信息后再提交",
-      "selectPayment": "请选择支付方式"
-    }
+      "selectPayment": "请选择支付方式",
+      "contactRequired": "请填写联系方式",
+      "contactTooLong": "联系方式不能超过 120 个字符"
+    },
+    "contactTitle": "联系方式",
+    "contactHint": "用于接收交付信息与订单通知，请填写常用邮箱或手机号。",
+    "contactPlaceholder": "邮箱或手机号"
   },
   "payment": {
     "title": "发起支付",
@@ -1720,7 +1725,8 @@
     "fulfillmentDownload": "下载交付内容",
     "fulfillmentTotalLines": "共 {count} 条交付内容",
     "fulfillmentDownloading": "下载中...",
-    "fulfillmentTruncatedHint": "当前仅显示前 100 条预览，请下载获取完整交付内容"
+    "fulfillmentTruncatedHint": "当前仅显示前 100 条预览，请下载获取完整交付内容",
+    "contactLabel": "联系方式"
   },
   "guestOrders": {
     "title": "游客订单查询",

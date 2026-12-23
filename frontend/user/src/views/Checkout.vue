@@ -23,7 +23,7 @@
       />
 
       <div v-else class="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
-        <div class="flex flex-col gap-5 lg:col-span-7">
+        <div class="flex flex-col gap-5 lg:col-span-8">
           <section :class="panel">
             <h2 :class="panelTitle">{{ t('checkout.itemsTitle') }}</h2>
             <div class="mt-4 flex flex-col gap-2">
@@ -72,6 +72,23 @@
             :get-manual-field-placeholder="getManualFieldPlaceholder"
             :manual-field-error="manualFieldError"
           />
+
+          <section v-if="!isResellerTenant" :class="panel">
+            <h2 :class="panelTitle">{{ t('checkout.couponTitle') }}</h2>
+            <Input v-model="couponCode" type="text" class="mt-4 h-11 rounded-xl" :placeholder="t('checkout.couponPlaceholder')" />
+          </section>
+
+          <section v-if="userAuthStore.isAuthenticated" :class="panel">
+            <h2 :class="panelTitle">{{ t('checkout.contactTitle') }}</h2>
+            <p class="mt-1 text-xs leading-relaxed text-muted-foreground">{{ t('checkout.contactHint') }}</p>
+            <Input
+              v-model="contact"
+              type="text"
+              maxlength="120"
+              class="mt-4 h-11 rounded-xl"
+              :placeholder="t('checkout.contactPlaceholder')"
+            />
+          </section>
 
           <section v-if="!userAuthStore.isAuthenticated" :class="panel">
             <div class="flex flex-wrap items-center justify-between gap-3">
@@ -125,17 +142,15 @@
               </div>
             </template>
           </section>
-
-          <section v-if="!isResellerTenant" :class="panel">
-            <h2 :class="panelTitle">{{ t('checkout.couponTitle') }}</h2>
-            <Input v-model="couponCode" type="text" class="mt-4 h-11 rounded-xl" :placeholder="t('checkout.couponPlaceholder')" />
-          </section>
         </div>
 
-        <aside class="theme-float h-fit rounded-[22px] bg-card p-5 md:rounded-[28px] md:p-6 lg:sticky lg:top-24 lg:col-span-5">
+        <aside class="theme-float h-fit rounded-[22px] bg-card p-5 md:rounded-[28px] md:p-6 lg:sticky lg:top-24 lg:col-span-4">
           <h2 :class="panelTitle">{{ t('checkout.submitTitle') }}</h2>
 
-          <!-- 没有金额的优惠行不占位 -->
+          <div class="mt-3 rounded-xl bg-secondary/60 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
+            {{ t('checkout.submitHint') }}
+          </div>
+
           <dl class="mt-4 space-y-2.5 text-sm text-muted-foreground">
             <div class="flex items-center justify-between">
               <dt>{{ t('cart.itemsCount') }}</dt>
@@ -146,17 +161,17 @@
               <dd class="tabular-nums text-foreground">{{ formatPrice(previewOriginal, previewCurrency) }}</dd>
             </div>
             <template v-if="!isResellerTenant">
-              <div v-if="hasPositiveAmount(previewCoupon)" class="flex items-center justify-between">
+              <div class="flex items-center justify-between">
                 <dt>{{ t('checkout.previewCoupon') }}</dt>
-                <dd class="tabular-nums text-rose-600 dark:text-rose-300">{{ formatDiscountPrice(previewCoupon, previewCurrency) }}</dd>
+                <dd class="tabular-nums" :class="hasPositiveAmount(previewCoupon) ? 'text-rose-600 dark:text-rose-300' : 'text-foreground'">{{ formatDiscountPrice(previewCoupon, previewCurrency) }}</dd>
               </div>
-              <div v-if="hasPositiveAmount(previewPromotion)" class="flex items-center justify-between">
+              <div class="flex items-center justify-between">
                 <dt>{{ t('checkout.previewPromotion') }}</dt>
-                <dd class="tabular-nums text-rose-600 dark:text-rose-300">{{ formatDiscountPrice(previewPromotion, previewCurrency) }}</dd>
+                <dd class="tabular-nums" :class="hasPositiveAmount(previewPromotion) ? 'text-rose-600 dark:text-rose-300' : 'text-foreground'">{{ formatDiscountPrice(previewPromotion, previewCurrency) }}</dd>
               </div>
-              <div v-if="hasPositiveAmount(previewWholesale)" class="flex items-center justify-between">
+              <div class="flex items-center justify-between">
                 <dt>{{ t('checkout.previewWholesale') }}</dt>
-                <dd class="tabular-nums text-emerald-600 dark:text-emerald-300">{{ formatDiscountPrice(previewWholesale, previewCurrency) }}</dd>
+                <dd class="tabular-nums" :class="hasPositiveAmount(previewWholesale) ? 'text-emerald-600 dark:text-emerald-300' : 'text-foreground'">{{ formatDiscountPrice(previewWholesale, previewCurrency) }}</dd>
               </div>
             </template>
             <div v-if="Number(previewMemberDiscount) > 0" class="flex items-center justify-between">
@@ -250,7 +265,6 @@
           >
             {{ submitting ? t('checkout.submitting') : t('checkout.submitButton') }}
           </Button>
-          <p class="mt-3 text-xs leading-relaxed text-muted-foreground">{{ t('checkout.submitHint') }}</p>
         </aside>
       </div>
     </div>
@@ -284,7 +298,7 @@ const {
   checkoutItemCurrency, checkoutItemPriceParts, checkoutItemOriginalPriceParts, checkoutItemHasPriceDiscount,
   manualFormProducts, manualFormData, submitAttempted, getManualFieldLabel, getManualFieldPlaceholder, manualFieldError,
   couponCode, isResellerTenant,
-  checkoutMode, guestEmail, guestPassword, guestEmailValid,
+  checkoutMode, guestEmail, guestPassword, contact, guestEmailValid,
   guestCaptchaEnabled, captchaProvider, guestCaptchaPayload, guestTurnstileToken, guestTurnstileSiteKey,
   guestImageCaptchaRef, guestTurnstileRef, handleGuestCaptchaConfigStale,
   previewCurrency, previewOriginal, previewCoupon, previewPromotion, previewWholesale, previewMemberDiscount, previewTotal,

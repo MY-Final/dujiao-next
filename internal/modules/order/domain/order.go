@@ -14,6 +14,7 @@ type Order struct {
 	ParentID                *uint        `gorm:"index;index:idx_orders_risk_pending,priority:4" json:"parent_id,omitempty"`        // 父订单ID
 	UserID                  uint         `gorm:"index;not null;index:idx_orders_risk_pending,priority:2" json:"user_id,omitempty"` // 用户ID（游客订单为 0）
 	GuestEmail              string       `gorm:"index" json:"guest_email,omitempty"`                                               // 游客邮箱
+	Contact                 string       `gorm:"type:varchar(255)" json:"contact,omitempty"`                                       // 下单联系方式（邮箱/手机号等）
 	GuestPassword           string       `gorm:"type:varchar(200)" json:"-"`                                                       // 游客订单密码
 	GuestLocale             string       `gorm:"type:varchar(20)" json:"guest_locale,omitempty"`                                   // 游客语言
 	Status                  string       `gorm:"index;not null;index:idx_orders_risk_pending,priority:3" json:"status"`            // 订单状态

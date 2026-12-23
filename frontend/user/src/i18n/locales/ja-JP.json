@@ -1286,8 +1286,13 @@
       "loginOrGuest": "ログインするか、ゲストとしてのお会計をご利用ください",
       "submitFailed": "送信に失敗しました。もう一度お試しください。",
       "manualFormInvalid": "送信する前に、必須情報を入力してください",
-      "selectPayment": "お支払い方法を選択してください"
-    }
+      "selectPayment": "お支払い方法を選択してください",
+      "contactRequired": "連絡先を入力してください",
+      "contactTooLong": "連絡先は 120 文字以内で入力してください"
+    },
+    "contactTitle": "連絡先",
+    "contactHint": "配信情報や注文通知を受け取るため、よく使うメールアドレスまたは電話番号を入力してください。",
+    "contactPlaceholder": "メールアドレスまたは電話番号"
   },
   "payment": {
     "title": "支払い",
@@ -1772,7 +1777,8 @@
     "fulfillmentDownload": "ダウンロード",
     "fulfillmentTotalLines": "合計{count}件のアイテム",
     "fulfillmentDownloading": "ダウンロード中...",
-    "fulfillmentTruncatedHint": "最初の100件のみを表示しています。コンテンツ全体をご覧になるにはダウンロードしてください。"
+    "fulfillmentTruncatedHint": "最初の100件のみを表示しています。コンテンツ全体をご覧になるにはダウンロードしてください。",
+    "contactLabel": "連絡先"
   },
   "guestOrders": {
     "title": "ゲスト注文の検索",

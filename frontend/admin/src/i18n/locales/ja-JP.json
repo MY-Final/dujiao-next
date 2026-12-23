@@ -1052,6 +1052,7 @@
       },
       "userLabel": "ユーザー",
       "guestLabel": "ゲスト",
+      "contactLabel": "連絡先",
       "update": "更新",
       "view": "表示",
       "markCompleted": "完了にする",

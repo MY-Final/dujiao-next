@@ -90,6 +90,7 @@ type CreateOrderRequest struct {
 	CouponCode          string                  `json:"coupon_code"`
 	AffiliateCode       string                  `json:"affiliate_code"`
 	AffiliateVisitorKey string                  `json:"affiliate_visitor_key"`
+	Contact             string                  `json:"contact"`
 	ManualFormData      map[string]jsonmap.JSON `json:"manual_form_data"`
 }
 
@@ -121,6 +122,7 @@ type CreateOrderInput struct {
 	CouponCode          string
 	AffiliateCode       string
 	AffiliateVisitorKey string
+	Contact             string
 	ClientIP            string
 	ManualFormData      map[string]jsonmap.JSON
 }
@@ -208,6 +210,7 @@ func (h *PreviewHandler) PreviewOrder(c *gin.Context) {
 		CouponCode:          req.CouponCode,
 		AffiliateCode:       req.AffiliateCode,
 		AffiliateVisitorKey: req.AffiliateVisitorKey,
+		Contact:             req.Contact,
 		ClientIP:            c.ClientIP(),
 		ManualFormData:      req.ManualFormData,
 	})
